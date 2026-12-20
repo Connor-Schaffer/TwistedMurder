@@ -196,10 +196,13 @@
               <span id="lobbyStatusPill" class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
                 Lobby Open
               </span>
+              <span id="lobbyActivityPill" class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/5 text-zinc-300 border border-white/10">
+                Active (15m Input)
+              </span>
             </div>
             <h2 class="font-serif text-xl sm:text-2xl font-bold text-white">Manor Lobby & Seat Selection</h2>
             <p class="text-xs sm:text-sm text-zinc-400 max-w-2xl">
-              All 6 seats remain <span class="text-zinc-200 font-semibold">UNASSIGNED</span> until the Room Host starts the round. Claim your seat below. Closing your tab frees your seat automatically, with reconnect available if you return.
+              All 6 seats remain <span class="text-zinc-200 font-semibold">UNASSIGNED</span> until the Room Host starts the round. Claim your seat below. Idle players are removed after 20 minutes without input; rooms require input within 15 minutes to stay active for the midnight wipe.
             </p>
           </div>
 
@@ -545,9 +548,11 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-zinc-300">
           <div class="rounded-xl bg-black/30 border border-white/10 p-4 space-y-2">
-            <h3 class="font-serif text-base font-bold text-amber-200">1. Room, Timers & Table Status</h3>
+            <h3 class="font-serif text-base font-bold text-amber-200">1. Room, Timers & Activity Rules</h3>
             <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-zinc-300">
-              <li>6 seats (<code class="text-amber-300">seat_1</code> – <code class="text-amber-300">seat_6</code>) per room with auto-release on tab close and reconnect support.</li>
+              <li>6 seats (<code class="text-amber-300">seat_1</code> – <code class="text-amber-300">seat_6</code>) per room with auto-release on tab close, 20-minute inactivity removal, and reconnect support.</li>
+              <li><strong>Active Room Rule (15m):</strong> Rooms require player input within the last 15 minutes to count as active for the midnight wipe.</li>
+              <li><strong>Inactive Player Rule (20m):</strong> Any player with no input for 20 minutes is removed from their seat automatically.</li>
               <li><strong>7:00 Round Timer (420s):</strong> Real-time countdown; Host can pause/resume, reset the timer, kick players, or reset the game.</li>
               <li><strong>Town Visibility & Table Status:</strong> Town players see timer status (not the live countdown) and Public Table Status updates at the start of each 5-minute kill period.</li>
               <li><strong>Executed Screen & Vibration:</strong> When executed, a player sees a skull screen with an explanation while their device vibrates until they press <strong>Acknowledge</strong>. After death, the timer and table death status are hidden.</li>
@@ -636,6 +641,8 @@
     const MASON_GUESSABLE_ROLES = new Set(['Investigator', 'Amnesiac', 'Rival', 'Ward']);
     const SEAT_KEYS = ['seat_1', 'seat_2', 'seat_3', 'seat_4', 'seat_5', 'seat_6'];
     const MURDERER_ROLES = new Set(['Grave Robber', 'Mason']);
+    const ACTIVE_ROOM_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+    const INACTIVE_PLAYER_TIMEOUT_MS = 20 * 60 * 1000; // 20 minutes
 
     const ROLE_DEFS = {
       'Grave Robber': {
@@ -753,6 +760,45 @@
       } catch (e) {}
     }
 
+    function isRoomActiveByInput(state, now = Date.now()) {
+      if (!state) return false;
+      const lastInput = Number(state.lastInputAt || 0);
+      return lastInput > 0 && (now - lastInput) < ACTIVE_ROOM_WINDOW_MS;
+    }
+
+    function recordPlayerInput(state, seatKey = null) {
+      if (!state) return;
+      const now = Date.now();
+      state.lastInputAt = now;
+      state.updatedAt = now;
+      if (seatKey && state.seats && state.seats[seatKey]) {
+        state.seats[seatKey].lastInputAt = now;
+      }
+    }
+
+    function pruneInactivePlayers(state, now = Date.now()) {
+      if (!state || !state.seats) return false;
+      let changed = false;
+
+      SEAT_KEYS.forEach((key) => {
+        const seat = state.seats[key];
+        if (!seat || !seat.claimedById) return;
+
+        const lastAct = Number(seat.lastInputAt || state.lastInputAt || state.updatedAt || 0);
+        if (lastAct > 0 && (now - lastAct) >= INACTIVE_PLAYER_TIMEOUT_MS) {
+          seat.claimedById = null;
+          seat.playerName = null;
+          seat.lastInputAt = null;
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        state.updatedAt = now;
+      }
+      return changed;
+    }
+
     // ---------- Firebase Realtime Database Layer ----------
     function loadScriptOnce(src) {
       return new Promise((resolve, reject) => {
@@ -844,6 +890,7 @@
           seatNum: idx + 1,
           claimedById: incoming.claimedById || null,
           playerName: incoming.playerName || null,
+          lastInputAt: typeof incoming.lastInputAt === 'number' ? incoming.lastInputAt : null,
           roleName: incoming.roleName || null,
           initialRoleName: incoming.initialRoleName || incoming.roleName || null,
           team: incoming.team || null,
@@ -867,7 +914,7 @@
         ...base,
         ...raw,
         roomCode: code,
-        hostId: raw.hostId || base.hostId,
+        hostId: raw.hostId || null,
         round: Number(raw.round) || 1,
         started: Boolean(raw.started),
         running: Boolean(raw.running),
@@ -883,8 +930,10 @@
         townKillPeriodAnnounced: Boolean(raw.townKillPeriodAnnounced),
         tableSnapshot: Array.isArray(raw.tableSnapshot) ? raw.tableSnapshot : [],
         seats: mergedSeats,
+        lastInputAt: typeof raw.lastInputAt === 'number' ? raw.lastInputAt : (typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now()),
         updatedAt: Number(raw.updatedAt) || Date.now()
       };
+      pruneInactivePlayers(merged);
       return enforceRoleAndStateRules(merged);
     }
 
@@ -936,7 +985,7 @@
       try {
         const seatRef = rtdb.ref(`rooms/${currentRoomCode}/seats/${mySeatKey}`);
         const dc = seatRef.onDisconnect();
-        dc.update({ claimedById: null, playerName: null });
+        dc.update({ claimedById: null, playerName: null, lastInputAt: null });
         activeDisconnectRef = dc;
       } catch (e) {}
     }
@@ -963,6 +1012,7 @@
           seatNum: idx + 1,
           claimedById: null,
           playerName: null,
+          lastInputAt: null,
           roleName: null,
           initialRoleName: null,
           team: null,
@@ -985,6 +1035,7 @@
     }
 
     function createInitialRoomState(code) {
+      const now = Date.now();
       return {
         roomCode: code,
         hostId: null,
@@ -1003,7 +1054,8 @@
         townKillPeriodAnnounced: false,
         tableSnapshot: [],
         seats: createEmptySeats(),
-        updatedAt: Date.now()
+        lastInputAt: now,
+        updatedAt: now
       };
     }
 
@@ -1230,6 +1282,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.seats) {
+            pruneInactivePlayers(parsed);
             return enforceRoleAndStateRules(parsed);
           }
         }
@@ -1240,6 +1293,9 @@
     function saveRoomState(state, broadcast = true) {
       enforceRoleAndStateRules(state);
       state.updatedAt = Date.now();
+      if (typeof state.lastInputAt !== 'number') {
+        state.lastInputAt = state.updatedAt;
+      }
       roomState = state;
       try {
         localStorage.setItem(roomStorageKey(state.roomCode), JSON.stringify(state));
@@ -1275,6 +1331,8 @@
       saveReconnectInfo(currentRoomCode, mySeatKey, seat.playerName, roomState.round);
       seat.claimedById = null;
       seat.playerName = null;
+      seat.lastInputAt = null;
+      recordPlayerInput(roomState, null);
       saveRoomState(roomState, true);
     }
     window.addEventListener('pagehide', releaseSeatOnExit);
@@ -1352,6 +1410,7 @@
       roomState.townKillPeriodAnnounced = false;
       roomState.tableSnapshot = captureTableSnapshot(roomState);
 
+      recordPlayerInput(roomState, findMySeatKey(roomState));
       saveRoomState(roomState);
       showToast(`Round ${roomState.round} started! Timer set to 07:00.`, 'success');
     }
@@ -1359,6 +1418,7 @@
     function resetSevenMinTimer() {
       if (!roomState || !roomState.started) return;
       applyTimerResetFields(roomState, ROUND_DURATION_SECONDS);
+      recordPlayerInput(roomState, findMySeatKey(roomState));
       saveRoomState(roomState);
       showToast('7:00 Timer reset and new target rolled.', 'warn');
     }
@@ -1372,11 +1432,13 @@
         roomState.remainingSeconds = computeLiveRemaining(roomState);
         roomState.lastTickAt = null;
         roomState.running = false;
+        recordPlayerInput(roomState, findMySeatKey(roomState));
         saveRoomState(roomState);
         showToast('Game paused.', 'warn');
       } else {
         roomState.lastTickAt = Date.now();
         roomState.running = true;
+        recordPlayerInput(roomState, findMySeatKey(roomState));
         saveRoomState(roomState);
         showToast('Game resumed.', 'success');
       }
@@ -1388,6 +1450,7 @@
       const label = getSeatLabel(seat);
       seat.claimedById = null;
       seat.playerName = null;
+      seat.lastInputAt = null;
       seat.roleName = null;
       seat.initialRoleName = null;
       seat.team = null;
@@ -1396,6 +1459,7 @@
       seat.executed = false;
       seat.votedOut = false;
       seat.loner = false;
+      recordPlayerInput(roomState, findMySeatKey(roomState));
       saveRoomState(roomState);
       showToast(`Kicked ${label}.`, 'warn');
     }
@@ -1419,6 +1483,7 @@
       roomState.seats = createEmptySeats();
       clearReconnectInfo(currentRoomCode);
       dismissedReconnectKey = null;
+      recordPlayerInput(roomState, null);
       saveRoomState(roomState);
       showToast('Game reset! Round returned to lobby with empty seats.', 'info');
     }
@@ -1455,6 +1520,15 @@
       document.getElementById('lobbyRoomCode').textContent = roomState.roomCode;
       document.getElementById('lobbyRoundNum').textContent = roomState.round;
       document.getElementById('playerIdShort').textContent = PLAYER_ID;
+
+      const activityPill = document.getElementById('lobbyActivityPill');
+      if (isRoomActiveByInput(roomState)) {
+        activityPill.textContent = 'Active (<15m Input)';
+        activityPill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-200 border border-amber-400/30';
+      } else {
+        activityPill.textContent = 'Idle (>15m · Wipe Eligible)';
+        activityPill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-zinc-700/70 text-zinc-300 border border-white/10';
+      }
 
       const statusPill = document.getElementById('lobbyStatusPill');
       if (roomState.started) {
@@ -1530,6 +1604,7 @@
           const finalName = rawName || `Player ${seat.seatNum}`;
           seat.claimedById = PLAYER_ID;
           seat.playerName = finalName;
+          recordPlayerInput(roomState, seatKey);
           saveReconnectInfo(currentRoomCode, seatKey, finalName, roomState.round);
           saveRoomState(roomState);
           showToast(`Claimed Seat ${seat.seatNum} as ${finalName}.`, 'success');
@@ -1761,7 +1836,6 @@
 
         document.getElementById('timerControlsBox').classList.toggle('hidden', !(isHost || isMason));
 
-        // Public Table Status (updates at start of each 5-minute kill period)
         const statusList = document.getElementById('tableStatusList');
         const snapshotNote = document.getElementById('tableSnapshotNote');
         statusList.innerHTML = '';
@@ -1811,6 +1885,7 @@
               if (!roomState.townKillPeriodAnnounced) {
                 roomState.tableSnapshot = captureTableSnapshot(roomState);
               }
+              recordPlayerInput(roomState, mySeatKey);
               saveRoomState(roomState);
               showToast(`${getSeatLabel(liveSeat)} marked ${liveSeat.votedOut ? 'VOTED OUT' : 'PLAYING'}.`, 'info');
             });
@@ -1865,6 +1940,7 @@
             target.dead = true;
             target.executed = false;
             applyTimerResetFields(roomState, ROUND_DURATION_SECONDS);
+            recordPlayerInput(roomState, mySeatKey);
             saveRoomState(roomState);
             showToast(`${getSeatLabel(target)} marked DEAD. 7:00 timer automatically reset!`, 'warn');
           });
@@ -1931,6 +2007,7 @@
               }
 
               applyTimerResetFields(roomState, ROUND_DURATION_SECONDS);
+              recordPlayerInput(roomState, mySeatKey);
               enforceRoleAndStateRules(roomState);
               saveRoomState(roomState);
             });
@@ -1978,6 +2055,7 @@
             if (roomState.wardProtectedThisWindow) return;
             roomState.wardProtectedSeatKey = k;
             roomState.wardProtectedThisWindow = true;
+            recordPlayerInput(roomState, mySeatKey);
             saveRoomState(roomState);
             showToast(`Applied 0.25× target weight to ${getSeatLabel(target)} for the next Mason roll.`, 'success');
           });
@@ -2006,6 +2084,7 @@
             btn.addEventListener('click', () => {
               seat.investigatedUsed = true;
               seat.investigatedResultText = `${getSeatLabel(target)} is currently: ${target.roleName || 'Unassigned'} (${(target.team || 'unknown').toUpperCase()})`;
+              recordPlayerInput(roomState, mySeatKey);
               saveRoomState(roomState);
               showToast('Investigation complete! Result pinned above.', 'success');
             });
@@ -2046,6 +2125,7 @@
               seat.team = 'town';
               seat.desc = adoptedDef.does;
               seat.recalledFromRole = 'Amnesiac';
+              recordPlayerInput(roomState, mySeatKey);
               saveRoomState(roomState);
               showToast(`Memory recalled! You are now the ${seat.roleName}.`, 'success');
             });
@@ -2101,6 +2181,7 @@
       skipBtn.addEventListener('click', () => {
         roomState.execActionUsedThisWindow = true;
         roomState.execPrivateOutcome = 'You chose to SKIP execution for this window.';
+        recordPlayerInput(roomState, mySeatKey);
         saveRoomState(roomState);
         showToast('Execution skipped anonymously.', 'info');
       });
@@ -2137,6 +2218,7 @@
             showToast(`Executed ${getSeatLabel(target)}.`, 'success');
           }
 
+          recordPlayerInput(roomState, mySeatKey);
           saveRoomState(roomState);
         });
         contentEl.appendChild(btn);
@@ -2144,7 +2226,14 @@
     }
 
     function updateTimerTick() {
-      if (!roomState || !roomState.started) return;
+      if (!roomState) return;
+
+      if (pruneInactivePlayers(roomState)) {
+        saveRoomState(roomState, true);
+        return;
+      }
+
+      if (!roomState.started) return;
       const live = computeLiveRemaining(roomState);
 
       if (roomState.running && !roomState.townKillPeriodAnnounced && live <= KILL_WINDOW_SECONDS) {
@@ -2271,6 +2360,8 @@
       const mySeatKey = findMySeatKey(roomState);
       if (mySeatKey) {
         acknowledgedDeathKey = `${currentRoomCode}_${roomState.round}_${mySeatKey}`;
+        recordPlayerInput(roomState, mySeatKey);
+        saveRoomState(roomState);
       }
       document.getElementById('executedOverlay').classList.add('hidden');
       stopVibration();
@@ -2317,6 +2408,7 @@
         roomState.hostId = PLAYER_ID;
         setHostAuthenticated(currentRoomCode, true);
         input.value = '';
+        recordPlayerInput(roomState, findMySeatKey(roomState));
         saveRoomState(roomState);
         showToast('Host panel unlocked.', 'success');
       } else {
@@ -2343,6 +2435,7 @@
       }
       seat.claimedById = PLAYER_ID;
       seat.playerName = info.playerName;
+      recordPlayerInput(roomState, info.seatKey);
       saveRoomState(roomState);
       showToast(`Reconnected to Seat ${seat.seatNum}!`, 'success');
     });
