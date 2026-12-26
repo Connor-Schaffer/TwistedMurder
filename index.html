@@ -313,15 +313,22 @@
     }
 
     .lobby-desc {
-      margin: 0;
+      margin: 0 0 4px;
       font-size: 0.78rem;
       color: var(--muted);
+    }
+
+    .lobby-lock-hint {
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--gold-bright);
     }
 
     .lobby-controls {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .lobby-name-input {
@@ -756,6 +763,32 @@
       letter-spacing: 0.04em;
     }
 
+    .death-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(4, 5, 8, 0.9);
+      backdrop-filter: blur(8px);
+    }
+
+    .death-overlay.open {
+      display: flex;
+    }
+
+    .death-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-1);
+      border: 1px solid var(--red-border);
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -802,8 +835,9 @@
     <section id="lobbySection" class="lobby-box">
       <div class="lobby-top">
         <div>
-          <h2 class="lobby-title">MANOR LOBBY & SEAT SELECTION</h2>
+          <h2 class="lobby-title">MANOR LOBBY &amp; SEAT SELECTION</h2>
           <p class="lobby-desc">Each round deals Grave Robber (or Witch), Mason, Investigator, Rival, plus 2 random roles from Revenant, Ward, and Amnesiac.</p>
+          <p id="lobbySeatStateText" class="lobby-lock-hint">You have not claimed a seat yet. Claim an open seat to lock in.</p>
         </div>
         <div class="lobby-controls">
           <input id="lobbyNameInput" type="text" class="lobby-name-input" placeholder="Display name" maxlength="20" />
@@ -819,7 +853,7 @@
         <div class="panel">
           <div class="role-meta-row">
             <span id="roleTeamPill" class="tag-pill tag-town">TOWN</span>
-            <span id="roleSeatPill" class="tag-pill">Seat 1</span>
+            <span id="roleSeatPill" class="tag-pill">Unassigned</span>
             <span id="roleAlivePill" class="tag-pill tag-alive">ALIVE</span>
           </div>
           <h2 id="roleTitleText" class="role-heading">REVENANT</h2>
@@ -908,12 +942,12 @@
       </div>
 
       <div class="rules-section">
-        <div class="rules-section-title">1. How a Round Starts & Seats Work</div>
-        Enter a display name and a shared room code (or hit <strong>Randomize</strong>) so everyone joins the same room. In the lobby, claim one of the 6 seats (<strong>Seat 1–6</strong>). When the group is ready, press <strong>Start Round</strong> to deal roles and start the <strong>07:00</strong> timer.
+        <div class="rules-section-title">1. How a Round Starts &amp; Seats Work</div>
+        Enter a display name and a shared room code (or hit <strong>Randomize</strong>) so everyone joins the same room. In the lobby, you are not assigned a seat automatically—claim one of the 6 seats (<strong>Seat 1–6</strong>), which locks you into that seat for the round. When the group is ready, press <strong>Start Round</strong> to deal roles and start the <strong>07:00</strong> timer.
       </div>
 
       <div class="rules-section">
-        <div class="rules-section-title">2. Role Explanation (Alignment, Goal, Ability & Teammate Interaction)</div>
+        <div class="rules-section-title">2. Role Explanation (Alignment, Goal, Ability &amp; Teammate Interaction)</div>
         <strong>Alignment:</strong> Whether you are on <strong>Town</strong> (crew), <strong>Murder</strong>, or affected by a round modifier. Always check your role pill first.<br/>
         <strong>Goal:</strong> Town aims to complete tasks, read the room, and survive the round; Murder aims to eliminate opposing players and outlast Town.<br/>
         <strong>Ability:</strong> Your specific round action—such as completing the 7 station QR tasks, investigating, guarding/warding, hexing/eliminating, or sending whispers.<br/>
@@ -921,17 +955,17 @@
       </div>
 
       <div class="rules-section">
-        <div class="rules-section-title">3. Roles & Modifiers</div>
+        <div class="rules-section-title">3. Roles &amp; Modifiers</div>
         Each round deals 2 Murderers (<strong>Grave Robber</strong> / <strong>Witch</strong>), <strong>Investigator</strong>, <strong>Rival</strong>, plus 2 random roles drawn from <strong>Revenant</strong>, <strong>Ward</strong>, and <strong>Amnesiac</strong> (with <strong>Mason</strong> in role interactions). Modifiers like <strong>Executioner</strong> and <strong>Trickster</strong> add extra round twists.
       </div>
 
       <div class="rules-section">
-        <div class="rules-section-title">4. 7 QR-Gated Tasks, Delusion & Whispers</div>
+        <div class="rules-section-title">4. 7 QR-Gated Tasks, Delusion &amp; Whispers</div>
         Complete the 7 manor station tasks (<em>Unlock Library Cipher</em>, <em>Calibrate Pendulum Pulse</em>, <em>Echo Altar Runes</em>, <em>Match Ledger Pairs</em>, <em>Route Cellar Conduit</em>, <em>Tune Signal Frequency</em>, and <em>Balance Hearth Weights</em>) by scanning or entering each station code. Watch <strong>Delusion Level</strong> (from <strong>Level 0 — Clear</strong> up to <strong>Level 4 — Overdrive</strong>), and use <strong>Spectral Whispers</strong> (capped at <strong>20 words</strong>).
       </div>
 
       <div class="rules-section" style="margin-bottom: 0;">
-        <div class="rules-section-title">5. Timer & Table Status Timing for Crew</div>
+        <div class="rules-section-title">5. Timer &amp; Table Status Timing for Crew</div>
         The round counts down from <strong>07:00</strong> through prep and active play. For crew, <strong>Table Status</strong> (<code>ALIVE</code> / <code>DEAD</code>) only updates at the specified time in the round cycle rather than updating continuously live.
       </div>
     </div>
@@ -951,6 +985,21 @@
         <button id="confirmQrCodeBtn" type="button" class="btn-gold">Submit</button>
       </div>
       <div id="qrQuickButtons" style="display: flex; flex-direction: column; gap: 6px;"></div>
+    </div>
+  </div>
+
+  <div id="deathScreenView" class="death-overlay" role="dialog" aria-modal="true" aria-labelledby="deathTitle">
+    <div class="death-card">
+      <div class="eyebrow-pill" style="color: #fca5a5; background: var(--red-bg); border-color: var(--red-border);">
+        ELIMINATED · SEAT <span id="deathSeatNum">--</span>
+      </div>
+      <h2 id="deathTitle" style="margin: 0 0 8px; font-size: 1.5rem; font-weight: 800; color: #f87171;">You Are Dead</h2>
+      <p id="deathRoleSummary" style="margin: 0 0 14px; font-size: 0.82rem; color: var(--muted);"></p>
+      <div style="margin-bottom: 16px;">
+        <div class="status-kicker">ROUND TIMER REMAINING</div>
+        <div id="deathTimerDisplay" style="font-size: 1.5rem; font-weight: 800; color: var(--gold-bright);">07:00</div>
+      </div>
+      <button id="deathLeaveRoomBtn" type="button" class="btn-red" style="width: 100%; padding: 10px 14px;">Return to Main Screen</button>
     </div>
   </div>
 
@@ -1071,6 +1120,10 @@
       };
     }
 
+    function hasClaimedSeat(roomObj = state) {
+      return Array.isArray(roomObj.seats) && roomObj.seats.some((s) => s.ownerId === clientId);
+    }
+
     function setSyncBadge(live, label) {
       const el = document.getElementById("syncStatusBadge");
       el.textContent = label;
@@ -1130,6 +1183,7 @@
         if (cached) loaded = { ...loaded, ...JSON.parse(cached) };
       } catch (_) {}
 
+      // Never default a player into a seat on join; only update name if they already hold a claimed seat.
       if (cleanName) {
         const existingIdx = loaded.seats.findIndex((s) => s.ownerId === clientId);
         if (existingIdx !== -1) {
@@ -1181,23 +1235,19 @@
 
     function claimSeat(index) {
       if (!activeRoomCode) return;
+      // Once a seat is claimed, the player is locked into it for the round.
+      if (hasClaimedSeat(state)) return;
+
       const next = structuredClone(state);
       const seatObj = next.seats[index];
+      if (!seatObj || (seatObj.ownerId && seatObj.ownerId !== clientId && seatObj.name)) {
+        return;
+      }
+
       const desiredName =
         document.getElementById("lobbyNameInput").value.trim() ||
         document.getElementById("enterNameInput").value.trim() ||
         `Player ${seatObj.seat}`;
-
-      if (seatObj.ownerId && seatObj.ownerId !== clientId && seatObj.name) {
-        return;
-      }
-
-      next.seats.forEach((s, idx) => {
-        if (idx !== index && s.ownerId === clientId) {
-          s.ownerId = null;
-          s.name = "";
-        }
-      });
 
       seatObj.ownerId = clientId;
       seatObj.name = desiredName;
@@ -1221,7 +1271,7 @@
 
       next.seats = next.seats.map((s, idx) => ({
         ...s,
-        name: s.name || (s.ownerId === clientId ? `Player ${s.seat}` : ""),
+        name: s.ownerId ? (s.name || `Player ${s.seat}`) : "",
         role: deck[idx],
         alive: true
       }));
@@ -1308,7 +1358,10 @@
       document.getElementById("headerRoomBadge").classList.toggle("hidden", !inRoom);
       document.getElementById("headerLeaveBtn").classList.toggle("hidden", !inRoom);
 
-      if (!inRoom) return;
+      if (!inRoom) {
+        document.getElementById("deathScreenView").classList.remove("open");
+        return;
+      }
 
       document.getElementById("headerRoomBadge").textContent = `Room ${activeRoomCode}`;
 
@@ -1317,6 +1370,7 @@
       document.getElementById("roundSection").classList.toggle("hidden", !isRound);
 
       if (!isRound) {
+        document.getElementById("deathScreenView").classList.remove("open");
         renderLobbySeats();
       } else {
         renderRoundView();
@@ -1326,6 +1380,11 @@
     function renderLobbySeats() {
       const grid = document.getElementById("seatGrid");
       grid.innerHTML = "";
+      const lockedSeat = state.seats.find((s) => s.ownerId === clientId);
+      const statusHint = document.getElementById("lobbySeatStateText");
+      statusHint.textContent = lockedSeat
+        ? `Locked into Seat ${lockedSeat.seat} for this round. Other seats are locked from switching.`
+        : "You have not claimed a seat yet. Claim an open seat to lock in.";
 
       state.seats.forEach((seat, idx) => {
         const isMine = seat.ownerId === clientId;
@@ -1345,14 +1404,14 @@
         if (isMine) {
           const badge = document.createElement("span");
           badge.className = "your-seat-badge";
-          badge.textContent = "Your Seat";
+          badge.textContent = "Locked Seat";
           card.appendChild(badge);
         } else {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "btn-ghost-sm";
-          btn.textContent = "Claim";
-          btn.disabled = takenByOther;
+          btn.textContent = takenByOther ? "Taken" : "Claim";
+          btn.disabled = takenByOther || Boolean(lockedSeat);
           btn.addEventListener("click", () => claimSeat(idx));
           card.appendChild(btn);
         }
@@ -1362,7 +1421,7 @@
     }
 
     function renderRoundView() {
-      const me = state.seats.find((s) => s.ownerId === clientId) || state.seats[0];
+      const me = state.seats.find((s) => s.ownerId === clientId) || null;
       const roleName = me?.role || "Revenant";
       const meta = ROLE_META[roleName] || ROLE_META["Revenant"];
 
@@ -1370,7 +1429,7 @@
       factionEl.textContent = meta.faction;
       factionEl.className = "tag-pill " + (meta.faction === "MURDER" ? "tag-murder" : "tag-town");
 
-      document.getElementById("roleSeatPill").textContent = `Seat ${me?.seat || 1}`;
+      document.getElementById("roleSeatPill").textContent = me ? `Seat ${me.seat}` : "Spectator";
       const aliveEl = document.getElementById("roleAlivePill");
       aliveEl.textContent = me?.alive === false ? "ELIMINATED" : "ALIVE";
       aliveEl.className = "tag-pill " + (me?.alive === false ? "tag-murder" : "tag-alive");
@@ -1429,7 +1488,8 @@
         .map((w) => `<div style="padding: 4px 0;"><strong>${escapeHtml(w.sender)}:</strong> ${escapeHtml(w.text)}</div>`)
         .join("");
 
-      document.getElementById("roundClockText").textContent = formatTime(getRemainingMs());
+      const remFormatted = formatTime(getRemainingMs());
+      document.getElementById("roundClockText").textContent = remFormatted;
 
       const rosterEl = document.getElementById("tableStatusList");
       rosterEl.innerHTML = "";
@@ -1443,6 +1503,15 @@
         `;
         rosterEl.appendChild(row);
       });
+
+      const deathOverlay = document.getElementById("deathScreenView");
+      const isDead = Boolean(me && me.alive === false);
+      deathOverlay.classList.toggle("open", isDead);
+      if (isDead) {
+        document.getElementById("deathSeatNum").textContent = me.seat;
+        document.getElementById("deathRoleSummary").textContent = `${roleName} · ${meta.faction}`;
+        document.getElementById("deathTimerDisplay").textContent = remFormatted;
+      }
     }
 
     function openQrModal() {
@@ -1488,6 +1557,7 @@
     });
 
     document.getElementById("headerLeaveBtn").addEventListener("click", leaveRoom);
+    document.getElementById("deathLeaveRoomBtn").addEventListener("click", leaveRoom);
     document.getElementById("startRoundBtn").addEventListener("click", startRound);
     document.getElementById("backToLobbyBtn").addEventListener("click", () => {
       if (!activeRoomCode) return;
@@ -1522,7 +1592,9 @@
 
     setInterval(() => {
       if (activeRoomCode && state.phase === "round") {
-        document.getElementById("roundClockText").textContent = formatTime(getRemainingMs());
+        const remFormatted = formatTime(getRemainingMs());
+        document.getElementById("roundClockText").textContent = remFormatted;
+        document.getElementById("deathTimerDisplay").textContent = remFormatted;
       }
     }, 500);
 
