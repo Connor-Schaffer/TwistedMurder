@@ -494,7 +494,18 @@
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'mm-v1-classic-manor';
-    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : {
+          apiKey: "AIzaSyAp6XJYv-fI2S3KSShr9lZqWOrnr2sWo54",
+          authDomain: "murder-mystery-9dd62.firebaseapp.com",
+          databaseURL: "https://murder-mystery-9dd62-default-rtdb.firebaseio.com",
+          projectId: "murder-mystery-9dd62",
+          storageBucket: "murder-mystery-9dd62.firebasestorage.app",
+          messagingSenderId: "314573549722",
+          appId: "1:314573549722:web:1def68f98b4d7af4a4af23",
+          measurementId: "G-WXL2HT0KZC"
+        };
     const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
 
     let db = null;
