@@ -79,7 +79,7 @@
             V1 Classic Manor
           </span>
           <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-white pt-1">Enter the Manor</h2>
-          <p class="text-xs sm:text-sm text-zinc-400">Set your display name and enter a room—your seat is assigned automatically in join order.</p>
+          <p class="text-xs sm:text-sm text-zinc-400">Set your display name and enter a room—seats fill in join order while waiting, then randomize manually when the round starts.</p>
         </div>
 
         <div class="space-y-3.5">
@@ -104,10 +104,16 @@
 
     <!-- LOBBY -->
     <section id="lobbyView" class="hidden space-y-4">
-      <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="font-serif text-xl font-bold text-white">Manor Lobby &amp; Seat Roster</h2>
-          <p class="text-xs text-zinc-400 mt-1">Seats are locked in join order (1st in = Seat 1, 2nd = Seat 2, etc.) and cannot be changed. Each round deals Grave Robber, Mason, Investigator, Rival, plus 2 random roles from Revenant, Ward, and Amnesiac.</p>
+      <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-amber-400/25">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-400/40">
+              Game Waiting to Start
+            </span>
+            <span id="lobbyCountBadge" class="text-[11px] font-mono text-zinc-400">0 / 6 Seats Occupied</span>
+          </div>
+          <h2 class="font-serif text-xl font-bold text-white">Manor Lobby — Game Waiting to Start</h2>
+          <p class="text-xs text-zinc-400">Game is waiting to start. Players fill seats in join order (1st in = Seat 1, 2nd = Seat 2) and cannot switch seats while waiting. When you click <strong>Start Round</strong>, seats are manually randomized before dealing roles.</p>
         </div>
         <div class="flex flex-wrap items-end gap-2">
           <input id="displayNameInput" type="text" maxlength="24" placeholder="Your name" class="px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white" />
@@ -496,7 +502,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'mm-v1-classic-manor';
     const firebaseConfig = typeof __firebase_config !== 'undefined'
@@ -635,6 +641,7 @@
         seats: state.seats.map((s) => ({
           num: s.num,
           name: s.name,
+          uid: s.uid || null,
           role: s.role,
           dead: Boolean(s.dead),
           isExecutioner: Boolean(s.isExecutioner),
@@ -666,15 +673,10 @@
       const existingByUid = currentUser
         ? state.seats.find((s) => s.uid && s.uid === currentUser.uid)
         : null;
-      const existingByName = state.seats.find(
-        (s) => s.name && s.name.trim().toLowerCase() === name.trim().toLowerCase()
-      );
-      const keepSeat = existingByUid || existingByName;
-      if (keepSeat) {
-        state.mySeat = keepSeat.num;
-        keepSeat.name = name;
-        if (currentUser) keepSeat.uid = currentUser.uid;
-        return keepSeat.num;
+      if (existingByUid) {
+        state.mySeat = existingByUid.num;
+        existingByUid.name = name;
+        return existingByUid.num;
       }
       const openSeat = state.seats.find((s) => !s.name || !s.name.trim());
       const assigned = openSeat ? openSeat.num : state.mySeat;
@@ -682,6 +684,35 @@
       state.seats[assigned - 1].name = name;
       if (currentUser) state.seats[assigned - 1].uid = currentUser.uid;
       return assigned;
+    }
+
+    function applySnapshotData(data) {
+      if (!data) return;
+      state.started = Boolean(data.started);
+      state.round = Number(data.round) || 1;
+      state.wardProtectedSeat = data.wardProtectedSeat ?? null;
+      state.tricksterSeatNum = data.tricksterSeatNum ?? null;
+      state.tricksterRolledForPeriod = Boolean(data.tricksterRolledForPeriod);
+      state.tricksterWon = Boolean(data.tricksterWon);
+      state.whispers = normalizeWhisperList(data.whispers);
+
+      if (typeof data.seconds === 'number') {
+        state.seconds = data.seconds;
+      }
+
+      if (Array.isArray(data.seats) && data.seats.length === 6) {
+        state.seats = data.seats.map((s, idx) => ({
+          num: s.num || idx + 1,
+          name: s.name || null,
+          uid: s.uid || null,
+          role: s.role || 'Investigator',
+          dead: Boolean(s.dead),
+          isExecutioner: Boolean(s.isExecutioner),
+          delusion: s.delusion || 0,
+          masonTargetMultiplier: s.masonTargetMultiplier || 1,
+          tasksCompleted: s.tasksCompleted || 0
+        }));
+      }
     }
 
     function attachRoomListener(code) {
@@ -695,33 +726,14 @@
           isRemoteUpdate = true;
           try {
             const wasStarted = state.started;
-            state.started = Boolean(data.started);
-            state.round = Number(data.round) || 1;
-            state.wardProtectedSeat = data.wardProtectedSeat ?? null;
-            state.tricksterSeatNum = data.tricksterSeatNum ?? null;
-            state.tricksterRolledForPeriod = Boolean(data.tricksterRolledForPeriod);
-            state.tricksterWon = Boolean(data.tricksterWon);
-            state.whispers = normalizeWhisperList(data.whispers);
+            applySnapshotData(data);
 
-            if (typeof data.seconds === 'number') {
-              state.seconds = data.seconds;
-            }
-
-            if (Array.isArray(data.seats) && data.seats.length === 6) {
-              state.seats = data.seats.map((s, idx) => ({
-                num: s.num || idx + 1,
-                name: s.name || null,
-                uid: s.uid || null,
-                role: s.role || 'Investigator',
-                dead: Boolean(s.dead),
-                isExecutioner: Boolean(s.isExecutioner),
-                delusion: s.delusion || 0,
-                masonTargetMultiplier: s.masonTargetMultiplier || 1,
-                tasksCompleted: s.tasksCompleted || 0
-              }));
-            }
-
-            if (!state.started && state.inRoom) {
+            const mineByUid = currentUser
+              ? state.seats.find((s) => s.uid && s.uid === currentUser.uid)
+              : null;
+            if (mineByUid) {
+              state.mySeat = mineByUid.num;
+            } else if (!state.started && state.inRoom) {
               const mySeatObj = state.seats[state.mySeat - 1];
               if (!mySeatObj || !mySeatObj.name) {
                 assignFirstOpenSeatForMe(state.myName || `Player ${state.mySeat}`);
@@ -853,6 +865,36 @@
       return shuffleArray(deck);
     }
 
+    function randomizeSeatsManually() {
+      const occupiedPlayers = state.seats
+        .filter((s) => Boolean(s.name && s.name.trim()))
+        .map((s) => ({
+          name: s.name,
+          uid: s.uid || null
+        }));
+      const shuffledPlayers = shuffleArray(occupiedPlayers);
+      state.seats = Array.from({ length: 6 }, (_, idx) => {
+        const assignedPlayer = shuffledPlayers[idx] || null;
+        return {
+          num: idx + 1,
+          name: assignedPlayer ? assignedPlayer.name : null,
+          uid: assignedPlayer ? assignedPlayer.uid : null,
+          role: 'Investigator',
+          dead: false,
+          isExecutioner: false,
+          delusion: 0,
+          masonTargetMultiplier: 1,
+          tasksCompleted: 0
+        };
+      });
+      const mySeatAfterShuffle = state.seats.find(
+        (s) => (currentUser && s.uid === currentUser.uid) || (s.name && s.name === state.myName)
+      );
+      if (mySeatAfterShuffle) {
+        state.mySeat = mySeatAfterShuffle.num;
+      }
+    }
+
     const state = {
       started: false,
       inRoom: false,
@@ -938,13 +980,36 @@
       syncRoomHeader();
     }
 
-    function enterRoom(code, name) {
+    async function enterRoom(code, name) {
       const cleanCode = (code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || generateRoomCode();
       const cleanName = (name || '').trim() || `Player ${state.mySeat}`;
       state.roomCode = cleanCode;
       state.myName = cleanName;
       state.inRoom = true;
       state.started = false;
+      state.seats = Array.from({ length: 6 }, (_, i) => ({
+        num: i + 1,
+        name: null,
+        uid: null,
+        role: 'Investigator',
+        dead: false,
+        isExecutioner: false,
+        delusion: 0,
+        masonTargetMultiplier: 1,
+        tasksCompleted: 0
+      }));
+
+      if (db && currentUser) {
+        try {
+          const snap = await getDoc(getRoomDocRef(cleanCode));
+          if (snap.exists()) {
+            applySnapshotData(snap.data());
+          }
+        } catch (err) {
+          console.error('Initial room fetch error:', err);
+        }
+      }
+
       const assignedSeat = assignFirstOpenSeatForMe(cleanName);
       document.getElementById('displayNameInput').value = cleanName;
       document.getElementById('entryView').classList.add('hidden');
@@ -953,8 +1018,8 @@
       syncRoomHeader();
       renderSeats();
       attachRoomListener(cleanCode);
-      pushRoomState();
-      toast(`Entered room ${cleanCode} — locked into Seat ${assignedSeat}.`);
+      await pushRoomState();
+      toast(`Game waiting to start in ${cleanCode} — Seat ${assignedSeat} assigned.`);
     }
 
     function toast(msg) {
@@ -1007,12 +1072,16 @@
     }
 
     function renderSeats() {
+      const occupiedCount = state.seats.filter((s) => Boolean(s.name && s.name.trim())).length;
+      const countBadge = document.getElementById('lobbyCountBadge');
+      if (countBadge) countBadge.textContent = `${occupiedCount} / 6 Seats Occupied · Waiting to Start`;
+
       const g = document.getElementById('seatsGrid');
       g.innerHTML = state.seats.map(s => {
         const isMine = s.num === state.mySeat;
         const occupant = s.name ? s.name : 'Open Seat';
         const statusBadge = isMine
-          ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-zinc-950">Your Locked Seat</span>'
+          ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-zinc-950">You · Waiting</span>'
           : s.name
             ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-zinc-200 border border-white/10">Occupied</span>'
             : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">Open</span>';
@@ -1396,6 +1465,7 @@
     });
 
     document.getElementById('startRoundBtn').addEventListener('click', () => {
+      randomizeSeatsManually();
       const dealtRoles = dealSixSeatRoles();
       state.round += 1;
       state.seats.forEach((s, idx) => {
@@ -1437,6 +1507,7 @@
       document.getElementById('lobbyView').classList.add('hidden');
       document.getElementById('roleView').classList.remove('hidden');
       renderRole();
+      toast(`Round started — seats randomized! You are now Seat ${state.mySeat}.`);
       if (MURDERER_ROLES.has(state.role)) {
         toast(getImposterPartnerText());
       }
