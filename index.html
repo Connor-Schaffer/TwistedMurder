@@ -36,7 +36,7 @@
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="font-serif text-base font-bold text-amber-100">Murder Mystery · V1 Classic Manor</h1>
-        <p class="text-[11px] text-zinc-400 uppercase tracking-wider">2 Murderers + Inv + Rival + 2 Random (Rev/Ward/Amn) · 7 Tasks/Round</p>
+        <p class="text-[11px] text-zinc-400 uppercase tracking-wider">2 Murderers + Inv + Rival + 2 Random (Rev/Ward/Amn) · 7 QR Tasks/Round</p>
       </div>
       <div class="flex items-center gap-2">
         <span id="roomCodeBadge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">Room MANOR6</span>
@@ -128,6 +128,15 @@
     <!-- ACTIVE ROLE VIEW -->
     <section id="roleView" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
       <div class="lg:col-span-2 space-y-5">
+        <!-- Room-Wide Timer Reset Announcement Banner -->
+        <div id="timerResetAnnouncementBanner" class="hidden glass-card rounded-2xl p-4 border border-amber-400/50 bg-amber-950/30 flex flex-wrap items-center justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="text-[10px] uppercase tracking-widest font-bold text-amber-300">Round Timer Reset · All Players Notified</div>
+            <p id="timerResetAnnouncementText" class="text-xs sm:text-sm font-bold text-amber-100">The 7:00 round timer has been reset to 07:00.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">07:00</span>
+        </div>
+
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <div class="flex flex-wrap items-center gap-2">
             <span id="roleTeamPill" class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase">Team</span>
@@ -153,7 +162,7 @@
           <p id="delusionMeaning" class="text-xs text-zinc-300"></p>
         </div>
         <div id="imposterDelusionImmuneNote" class="hidden glass-card rounded-2xl p-4 border border-red-400/30 text-xs text-red-200">
-          <strong>Imposter Immunity:</strong> Delusion does not affect Murderers (Grave Robber &amp; Mason). You can also fake tasks below.
+          <strong>Imposter Immunity:</strong> Delusion does not affect Murderers (Grave Robber &amp; Mason).
         </div>
 
         <div id="overdriveLockoutNotice" class="hidden glass-card rounded-2xl p-4 border border-red-500/60 bg-red-950/35 text-xs text-red-200 space-y-1">
@@ -216,7 +225,7 @@
             </div>
             <span id="masonGuessesLeftBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-500/20 text-red-200 border border-red-400/40">2 / 2 left</span>
           </div>
-          <p class="text-xs text-zinc-300">Select a living seat and guess their role across <strong>Investigator, Amnesiac, Rival, Ward, or Revenant</strong>. A correct guess marks them DEAD, while a wrong guess marks you DEAD.</p>
+          <p class="text-xs text-zinc-300">Select a living seat and guess their role across <strong>Investigator, Amnesiac, Rival, Ward, or Revenant</strong>. A correct guess marks them DEAD (and resets the 7:00 timer), while a wrong guess marks you DEAD (and resets the 7:00 timer).</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <select id="masonTargetSeat" class="px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-xs text-white"></select>
             <select id="masonTargetRole" class="px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-xs text-white">
@@ -233,7 +242,7 @@
           <p id="masonGuessFeedback" class="text-xs text-zinc-300 min-h-[1rem]"></p>
         </div>
 
-        <!-- Role-Specific Ability Panel (Grave Robber, Investigator, Rival, Ward, Amnesiac) -->
+        <!-- Role-Specific Ability Panel -->
         <div id="roleAbilityPanel" class="hidden glass-card rounded-2xl p-5 border border-amber-400/35 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -247,17 +256,18 @@
           <p id="roleAbilityFeedback" class="text-xs text-zinc-300 min-h-[1rem]"></p>
         </div>
 
-        <!-- Assigned Tasks Panel (7 Per Round) -->
+        <!-- Assigned Station QR Tasks Panel (7 Per Round) -->
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-300">Your Assigned Station Tasks (7 Per Round)</span>
+              <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-300">QR-Gated Station Tasks (7 Per Round · No Manual Unlock/Code)</span>
               <h3 class="text-lg font-bold text-white">Completed: <span id="taskProgressLabel">0 / 7</span></h3>
             </div>
             <button id="openCameraBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition">
               Scan Station QR
             </button>
           </div>
+          <p class="text-xs text-zinc-400">Find and scan each task's physical station QR code with your camera to unlock its minigame. Finishing the minigame advances your progress bar.</p>
           <div class="w-full h-2.5 rounded-full bg-black/50 border border-white/10 overflow-hidden">
             <div id="taskProgressBar" style="width: 0%;" class="h-full bg-emerald-400 transition-all duration-300"></div>
           </div>
@@ -271,24 +281,13 @@
           </div>
           <p id="qrFeedback" class="text-xs text-zinc-400"></p>
           <div id="tasksList" class="space-y-2"></div>
-          <div id="fakeTaskBox" class="hidden rounded-xl bg-red-950/30 border border-red-400/30 p-3.5 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-red-200">Imposter Fake Task</span>
-              <span class="text-[10px] text-red-300/80">Does not require QR scan</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="fakeTaskSelect" class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg bg-black/60 border border-white/15 text-xs text-white"></select>
-              <button id="fakeTaskBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-bold text-white transition">
-                Fake Task
-              </button>
-            </div>
-          </div>
-          <div id="minigameBox" class="hidden rounded-xl bg-black/45 border border-amber-400/30 p-4 space-y-3">
+
+          <div id="minigameBox" class="hidden rounded-xl bg-black/50 border border-amber-400/35 p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="text-xs font-bold uppercase tracking-wider text-amber-300" id="miniTitle">Station Minigame</div>
               <button id="closeMinigameBtn" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-200">Close</button>
             </div>
-            <div id="miniStage" class="space-y-2 text-sm text-zinc-200"></div>
+            <div id="miniStage" class="space-y-3 text-sm text-zinc-200"></div>
           </div>
         </div>
 
@@ -319,6 +318,7 @@
             <span id="phaseBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Rest Period</span>
           </div>
           <div id="timerDisplay" class="timer-mono font-serif text-5xl font-extrabold text-center text-amber-200 py-2">07:00</div>
+          <p id="timerResetStatusNote" class="text-[11px] text-center text-amber-200/85">Sets to 07:00 at round start and resets to 07:00 after every Grave Robber or Mason kill/death.</p>
           <div class="border-t border-white/10 pt-3">
             <h4 class="text-[11px] uppercase tracking-widest font-bold text-zinc-400 mb-2">Table Status</h4>
             <div id="tableStatusList" class="space-y-1.5 text-xs"></div>
@@ -342,18 +342,18 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="rounded-xl bg-black/45 border border-white/10 p-4 space-y-1">
             <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Setup</div>
-            <div class="font-bold text-white">6-Player Deal &amp; 7 Tasks</div>
-            <p class="text-xs text-zinc-400">Deals Grave Robber and Mason, plus Investigator, Rival, and 2 random roles from Revenant, Ward, and Amnesiac, with 7 assigned tasks per round.</p>
+            <div class="font-bold text-white">6-Player Deal &amp; 7 QR Tasks</div>
+            <p class="text-xs text-zinc-400">Deals Grave Robber and Mason, plus Investigator, Rival, and 2 random roles from Revenant, Ward, and Amnesiac, with 7 QR-gated station minigames per round.</p>
           </div>
           <div class="rounded-xl bg-black/45 border border-amber-400/30 p-4 space-y-1">
             <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Phase 1 · 2-Minute Rest Period</div>
-            <div class="font-bold text-white">Rest &amp; Trickster Roll (First)</div>
-            <p class="text-xs text-zinc-400">First 2 minutes (07:00 to 05:01) are a rest period where Grave Robber's Mark DEAD ability is locked. Trickster rolls at 02:00.</p>
+            <div class="font-bold text-white">07:00 Start &amp; Trickster Roll</div>
+            <p class="text-xs text-zinc-400">Round starts at 07:00. First 2 minutes (07:00 to 05:01) are a rest period where Grave Robber's Mark DEAD ability is locked. Trickster rolls at 02:00.</p>
           </div>
           <div class="rounded-xl bg-black/45 border border-red-400/30 p-4 space-y-1">
             <div class="text-[10px] font-bold uppercase tracking-wider text-red-300">Phase 2 · 5-Minute Kill Period</div>
-            <div class="font-bold text-white">Active Hunting</div>
-            <p class="text-xs text-zinc-400">From 05:00 down, Grave Robber can use <strong>Mark DEAD</strong> while Town scans assigned station QR tasks to manage Delusion and gather clues.</p>
+            <div class="font-bold text-white">Resets on Kill/Death</div>
+            <p class="text-xs text-zinc-400">Every kill or death by Grave Robber or Mason resets the timer to 07:00 and notifies everyone in the room.</p>
           </div>
           <div class="rounded-xl bg-black/45 border border-fuchsia-400/30 p-4 space-y-1">
             <div class="text-[10px] font-bold uppercase tracking-wider text-fuchsia-300">Round End</div>
@@ -377,12 +377,12 @@
                 <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-red-500/20 text-red-200 border border-red-400/40">Immune</span>
               </div>
               <h4 class="font-serif text-lg font-bold text-red-200">Grave Robber</h4>
-              <p class="text-xs text-zinc-300">Eliminates living players with <strong>Mark DEAD</strong> after the 2:00 rest period (resets the 7:00 timer).</p>
+              <p class="text-xs text-zinc-300">Eliminates living players with <strong>Mark DEAD</strong> after the 2:00 rest period and resets the 7:00 timer for everyone.</p>
             </div>
             <div>
               <div id="roleDetail-graverobber" class="hidden mb-3 rounded-lg bg-black/50 border border-red-400/30 p-3 text-[11px] text-zinc-300 space-y-1.5 leading-relaxed">
                 <p><strong class="text-red-300">Alignment &amp; Win Condition:</strong> Murderer team (paired with Mason). Win by eliminating Town until only 1 innocent remains alive before the timer runs out.</p>
-                <p><strong class="text-red-300">Passive Traits:</strong> Completely immune to Delusion (always reads Level 0). Has access to <strong>Fake Tasks</strong> to check off station slots.</p>
+                <p><strong class="text-red-300">Passive Traits:</strong> Completely immune to Delusion (always reads Level 0). Completes tasks by scanning station QR codes and finishing minigames.</p>
               </div>
               <button type="button" data-role-toggle="roleDetail-graverobber" aria-expanded="false" class="role-see-more-btn w-full py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-red-200 text-xs font-bold transition">See More</button>
             </div>
@@ -395,7 +395,7 @@
                 <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-red-500/20 text-red-200 border border-red-400/40">2 Guesses</span>
               </div>
               <h4 class="font-serif text-lg font-bold text-red-200">Mason</h4>
-              <p class="text-xs text-zinc-300">Paired with Grave Robber. Gets <strong>2 role guesses</strong> per round: right kills them, <strong>wrong kills you</strong>.</p>
+              <p class="text-xs text-zinc-300">Paired with Grave Robber. Gets <strong>2 role guesses</strong> per round: right kills them, <strong>wrong kills you</strong>—either outcome resets the 7:00 timer for everyone.</p>
             </div>
             <div>
               <div id="roleDetail-mason" class="hidden mb-3 rounded-lg bg-black/50 border border-red-400/30 p-3 text-[11px] text-zinc-300 space-y-1.5 leading-relaxed">
@@ -555,6 +555,7 @@
     const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
 
     const TASKS_PER_ROUND = 7;
+    const ROUND_TIMER_SECONDS = 420;
 
     let db = null;
     let auth = null;
@@ -562,18 +563,19 @@
     let roomUnsubscribe = null;
     let isRemoteUpdate = false;
     let lastSyncedRound = 0;
+    let lastAnnouncedResetId = null;
 
     const ALL_STATIONS = [
-      { slot: 1, code: 'STN-LIB-01-R1', title: 'Unlock Library Cipher' },
-      { slot: 2, code: 'STN-CLK-02-R1', title: 'Calibrate Pendulum Pulse' },
-      { slot: 3, code: 'STN-SHR-03-R1', title: 'Echo Altar Runes' },
-      { slot: 4, code: 'STN-STD-04-R1', title: 'Match Ledger Pairs' },
-      { slot: 5, code: 'STN-CLL-05-R1', title: 'Route Cellar Conduit' },
-      { slot: 6, code: 'STN-RAD-06-R1', title: 'Tune Signal Frequency' },
-      { slot: 7, code: 'STN-KTC-07-R1', title: 'Balance Hearth Weights' }
+      { slot: 1, code: 'STN-LIB-01-R1', title: 'Unlock Library Cipher', minigame: 'cipher' },
+      { slot: 2, code: 'STN-CLK-02-R1', title: 'Calibrate Pendulum Pulse', minigame: 'pulse' },
+      { slot: 3, code: 'STN-SHR-03-R1', title: 'Echo Altar Runes', minigame: 'rune' },
+      { slot: 4, code: 'STN-STD-04-R1', title: 'Match Ledger Pairs', minigame: 'pairs' },
+      { slot: 5, code: 'STN-CLL-05-R1', title: 'Route Cellar Conduit', minigame: 'conduit' },
+      { slot: 6, code: 'STN-RAD-06-R1', title: 'Tune Signal Frequency', minigame: 'frequency' },
+      { slot: 7, code: 'STN-KTC-07-R1', title: 'Balance Hearth Weights', minigame: 'weights' }
     ];
 
-    const TASKS = ALL_STATIONS.map(t => ({ ...t, assigned: true, unlocked: true, completed: false }));
+    const TASKS = ALL_STATIONS.map(t => ({ ...t, assigned: true, unlocked: false, completed: false }));
 
     const DELUSION_LEVELS = {
       0: { label: 'Level 0 — Clear', fill: '0%', tag: 'Empty', barClass: 'h-full transition-all duration-500 bg-transparent', textClass: 'text-emerald-300', desc: 'Your mind is clear. Readings are unaffected by delusion.' },
@@ -645,7 +647,7 @@
       const personalSlots = new Set(buildRoundTaskSlots(roundNum, seatNum));
       TASKS.forEach((t) => {
         t.assigned = personalSlots.has(t.slot);
-        t.unlocked = true;
+        t.unlocked = false;
         t.completed = false;
       });
       state.assignedTaskSlots = Array.from(personalSlots);
@@ -664,7 +666,6 @@
       state.assignedTaskSlots = Array.from(slotSet);
       TASKS.forEach((t) => {
         t.assigned = slotSet.has(t.slot);
-        t.unlocked = true;
       });
     }
 
@@ -698,7 +699,9 @@
       role: 'Investigator',
       team: 'town',
       delusion: 0,
-      seconds: 420,
+      seconds: ROUND_TIMER_SECONDS,
+      lastResetEventId: null,
+      lastResetMessage: '',
       executionerIndex: 0,
       execRotatedAtFiveMin: false,
       masonGuessesLeft: 2,
@@ -743,6 +746,30 @@
       return `${m}:${s}`;
     }
 
+    function renderTimerResetAnnouncement() {
+      const banner = document.getElementById('timerResetAnnouncementBanner');
+      const textEl = document.getElementById('timerResetAnnouncementText');
+      if (!banner || !textEl) return;
+      if (state.started && state.lastResetMessage) {
+        textEl.textContent = state.lastResetMessage;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function resetSevenMinTimerForEveryone(reasonText, announceToast = true) {
+      state.seconds = ROUND_TIMER_SECONDS;
+      state.lastResetMessage = `${reasonText} Timer reset to 07:00.`;
+      state.lastResetEventId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      lastAnnouncedResetId = state.lastResetEventId;
+      renderTimerResetAnnouncement();
+      updateTimerAndPhaseUI();
+      if (announceToast) {
+        toast(state.lastResetMessage);
+      }
+    }
+
     function updateTimerAndPhaseUI() {
       const formatted = formatClock(state.seconds);
       const timerEl = document.getElementById('timerDisplay');
@@ -777,7 +804,7 @@
           const untilKill = Math.max(0, state.seconds - 300);
           abilityDesc.textContent = restLocked
             ? `Disabled during the first 2:00 rest period. Mark DEAD unlocks at 05:00 (${formatClock(untilKill)} remaining in rest period).`
-            : 'Pick a living player and click "Mark DEAD" once eliminated to update the table and reset the 7:00 timer.';
+            : 'Pick a living player and click "Mark DEAD" once eliminated to update the table and reset the 7:00 timer for everyone.';
         }
       }
     }
@@ -888,6 +915,8 @@
         started: state.started,
         round: state.round,
         seconds: state.seconds,
+        lastResetEventId: state.lastResetEventId,
+        lastResetMessage: state.lastResetMessage,
         timerUpdatedAt: Date.now(),
         executionerIndex: state.executionerIndex,
         execRotatedAtFiveMin: state.execRotatedAtFiveMin,
@@ -950,6 +979,8 @@
       if (!data) return;
       state.started = Boolean(data.started);
       state.round = Number(data.round) || 1;
+      state.lastResetEventId = data.lastResetEventId || null;
+      state.lastResetMessage = String(data.lastResetMessage || '');
       state.executionerIndex = Number(data.executionerIndex) || 0;
       state.execRotatedAtFiveMin = Boolean(data.execRotatedAtFiveMin);
       state.wardProtectedSeat = data.wardProtectedSeat ?? null;
@@ -991,6 +1022,13 @@
           try {
             const wasStarted = state.started;
             applySnapshotData(data);
+
+            if (state.started && state.lastResetEventId && state.lastResetEventId !== lastAnnouncedResetId) {
+              lastAnnouncedResetId = state.lastResetEventId;
+              if (state.lastResetMessage) {
+                toast(state.lastResetMessage);
+              }
+            }
 
             const mineByUid = currentUser
               ? state.seats.find((s) => s.uid && s.uid === currentUser.uid)
@@ -1044,6 +1082,7 @@
               }
             }
 
+            renderTimerResetAnnouncement();
             updateTimerAndPhaseUI();
             renderWhispers();
           } finally {
@@ -1168,9 +1207,10 @@
       }
 
       matchedTask.unlocked = true;
-      if (feedback) feedback.textContent = `Scanned ${matchedTask.code} — opened ${matchedTask.title}.`;
-      if (statusEl) statusEl.textContent = `Detected ${matchedTask.code}! Opening task…`;
-      toast(`Station QR detected: ${matchedTask.title}`);
+      if (feedback) feedback.textContent = `Scanned ${matchedTask.code} — unlocked ${matchedTask.title}. Complete the minigame to finish.`;
+      if (statusEl) statusEl.textContent = `Detected ${matchedTask.code}! Minigame unlocked…`;
+      toast(`Station QR scanned: ${matchedTask.title} unlocked!`);
+      stopCamera();
       renderRole();
       openMinigame(matchedTask);
     }
@@ -1284,7 +1324,7 @@
       el.className = 'rounded-xl bg-zinc-900 border border-amber-400/40 text-amber-100 px-3.5 py-2 text-xs font-semibold shadow-lg';
       el.textContent = msg;
       document.getElementById('toastContainer').appendChild(el);
-      setTimeout(() => el.remove(), 2200);
+      setTimeout(() => el.remove(), 2600);
     }
 
     function applyDelusionDrop(text, level) {
@@ -1366,6 +1406,8 @@
       const isOverdrive = !isMurderer && state.delusion >= 4;
       state.team = isTrickster ? 'trickster' : (isMurderer ? 'murderer' : 'town');
 
+      renderTimerResetAnnouncement();
+
       document.getElementById('roleTitle').textContent = isOverdrive ? 'HIDDEN (Overdrive)' : state.role;
       document.getElementById('roleSeatPill').textContent = `Seat ${state.mySeat}`;
       document.getElementById('roleAlivePill').textContent = isDead ? 'DEAD' : 'ALIVE';
@@ -1389,8 +1431,8 @@
       document.getElementById('roleDesc').textContent = isOverdrive
         ? 'Your mind is in Overdrive (Level 4). Your role and abilities are hidden until you recover.'
         : isMurderer
-          ? `Murderer role. ${getImposterPartnerText()} Coordinate with your partner (${partnerNameLabel}), fake tasks if needed, and eliminate Town before time runs out.`
-          : 'Town role. Open each of your 7 assigned station tasks and complete it to advance your progress bar.';
+          ? `Murderer role. ${getImposterPartnerText()} Coordinate with your partner (${partnerNameLabel}), scan station QRs to beat minigames, and eliminate Town before time runs out.`
+          : 'Town role. Scan each assigned station QR code to unlock its minigame and complete it to advance your progress bar.';
       renderDelusionBar();
       document.getElementById('overdriveLockoutNotice').classList.toggle('hidden', !isOverdrive);
 
@@ -1444,7 +1486,7 @@
           document.getElementById('roleAbilityBadge').textContent = restLocked ? 'Locked (Rest)' : (state.roleAbilityUsed ? 'Used' : 'Ready');
           document.getElementById('roleAbilityDesc').textContent = restLocked
             ? `Disabled during the first 2:00 rest period. Mark DEAD unlocks at 05:00 (${formatClock(untilKill)} remaining in rest period).`
-            : 'Pick a living player and click "Mark DEAD" once eliminated to update the table and reset the 7:00 timer.';
+            : 'Pick a living player and click "Mark DEAD" once eliminated to update the table and reset the 7:00 timer for everyone.';
           abilityControls.innerHTML = `
             <select id="abilityTargetSel" aria-label="Select living player to mark DEAD" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-xs text-white">${targetOptions}</select>
             <button id="abilityActionBtn" type="button" ${restLocked || livingOthers.length === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-40 text-xs font-bold text-white">Mark DEAD</button>
@@ -1459,11 +1501,10 @@
             const target = state.seats.find((s) => s.num === targetNum);
             if (!target || target.dead) return;
             target.dead = true;
-            state.seconds = 420;
             state.roleAbilityUsed = true;
-            updateTimerAndPhaseUI();
-            abilityFeedback.textContent = `Marked Seat ${target.num} (${target.name || 'Player ' + target.num}) DEAD and reset the timer.`;
-            toast(`Marked Seat ${target.num} DEAD.`);
+            const targetLabel = `Seat ${target.num} (${target.name || 'Player ' + target.num})`;
+            resetSevenMinTimerForEveryone(`Grave Robber eliminated ${targetLabel}.`);
+            abilityFeedback.textContent = `Marked ${targetLabel} DEAD and reset the 7:00 timer for everyone.`;
             pushRoomState();
             renderRole();
           });
@@ -1531,6 +1572,9 @@
               const guessedRole = abilityControls.querySelector('#rivalGuessRoleSel').value;
               const mySeatObj = state.seats.find((s) => s.num === state.mySeat);
               state.roleAbilityUsed = true;
+              const diedMurderer =
+                (rivalSeat.role === guessedRole && MURDERER_ROLES.has(rivalSeat.role)) ||
+                (rivalSeat.role !== guessedRole && mySeatObj && MURDERER_ROLES.has(mySeatObj.role));
               if (rivalSeat.role === guessedRole) {
                 rivalSeat.dead = true;
                 abilityFeedback.className = 'text-xs font-bold text-emerald-400 min-h-[1rem]';
@@ -1541,6 +1585,9 @@
                 abilityFeedback.className = 'text-xs font-semibold text-rose-400 min-h-[1rem]';
                 abilityFeedback.textContent = `Incorrect — Seat ${rivalSeat.num} (${rivalSeat.name || 'Player ' + rivalSeat.num}) is not the ${guessedRole}. You are now marked DEAD.`;
                 toast('Incorrect rival guess — you are DEAD.');
+              }
+              if (diedMurderer) {
+                resetSevenMinTimerForEveryone('A Murderer died.');
               }
               pushRoomState();
               renderRole();
@@ -1574,15 +1621,6 @@
       }
       renderWhispers();
 
-      const fakeBox = document.getElementById('fakeTaskBox');
-      fakeBox.classList.toggle('hidden', !isMurderer);
-      if (isMurderer) {
-        const fakeSelect = document.getElementById('fakeTaskSelect');
-        fakeSelect.innerHTML = TASKS.filter((t) => userHasTask(t)).map((t) =>
-          `<option value="${t.slot}" ${t.completed ? 'disabled' : ''}>Task #${t.slot}: ${t.title}${t.completed ? ' (Done)' : ''}</option>`
-        ).join('');
-      }
-
       const assignedTasks = TASKS.filter((t) => userHasTask(t));
       const totalAssigned = assignedTasks.length || TASKS_PER_ROUND;
       const done = assignedTasks.filter((t) => t.completed).length;
@@ -1594,19 +1632,25 @@
       assignedTasks.forEach((t) => {
         const row = document.createElement('div');
         row.className = `w-full rounded-xl border p-3 flex items-center justify-between gap-2 ${
-          t.completed ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-black/35 border-white/10'
+          t.completed
+            ? 'bg-emerald-950/30 border-emerald-500/40'
+            : t.unlocked
+              ? 'bg-amber-950/20 border-amber-400/40'
+              : 'bg-black/35 border-white/10'
         }`;
+        const statusBadge = t.completed
+          ? '<span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Completed</span>'
+          : t.unlocked
+            ? '<span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">QR Scanned · Finish Minigame</span>'
+            : '<span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400 border border-white/10">Locked · Scan Station QR</span>';
+
         row.innerHTML = `
           <div>
-            <div class="text-[10px] font-mono text-zinc-400">Task #${t.slot} · ${t.code}</div>
+            <div class="text-[10px] font-mono text-zinc-400">Task #${t.slot} · QR Code: <span class="text-amber-300">${t.code}</span></div>
             <div class="text-xs font-bold text-white">${t.title}</div>
           </div>
-          ${t.completed
-            ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Done</span>'
-            : '<button type="button" class="open-mini px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[11px] font-bold transition">Open Task</button>'}
+          ${statusBadge}
         `;
-        const b = row.querySelector('.open-mini');
-        if (b) b.addEventListener('click', () => openMinigame(t));
         list.appendChild(row);
       });
 
@@ -1643,6 +1687,10 @@
         toast("You don't have this task.");
         return;
       }
+      if (!task.unlocked) {
+        toast(`Scan ${task.code} first to unlock this minigame.`);
+        return;
+      }
       if (task.completed) return;
       task.completed = true;
       const assignedTasks = TASKS.filter((t) => userHasTask(t));
@@ -1663,6 +1711,217 @@
       renderRole();
     }
 
+    function mountStationMinigame(task, stage) {
+      const finishBtn = (label = 'Complete Minigame') => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition';
+        btn.textContent = label;
+        btn.addEventListener('click', () => completeAssignedTask(task));
+        return btn;
+      };
+
+      if (task.minigame === 'cipher') {
+        const target = ['A', 'M', 'O', 'R'];
+        const chosen = [];
+        const wrap = document.createElement('div');
+        wrap.className = 'space-y-2.5';
+        const readout = document.createElement('div');
+        readout.className = 'text-xs font-mono text-amber-200';
+        readout.textContent = 'Select 4 cipher letters: M - R - O - A';
+        const grid = document.createElement('div');
+        grid.className = 'flex flex-wrap gap-2';
+        ['M', 'R', 'O', 'A', 'X', 'Z'].forEach((ch) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-white/15 text-xs font-bold';
+          b.textContent = ch;
+          b.addEventListener('click', () => {
+            chosen.push(ch);
+            b.disabled = true;
+            readout.textContent = `Entered: ${chosen.join(' · ')}`;
+            if (chosen.join('') === target.join('')) {
+              completeAssignedTask(task);
+            } else if (chosen.length >= 4) {
+              chosen.length = 0;
+              grid.querySelectorAll('button').forEach((gb) => { gb.disabled = false; });
+              readout.textContent = 'Sequence mismatch — try again (M · R · O · A).';
+            }
+          });
+          grid.appendChild(b);
+        });
+        wrap.append(readout, grid);
+        stage.appendChild(wrap);
+        return;
+      }
+
+      if (task.minigame === 'pulse') {
+        let pulses = 0;
+        const wrap = document.createElement('div');
+        wrap.className = 'space-y-2.5';
+        const status = document.createElement('div');
+        status.className = 'text-xs text-zinc-300';
+        status.textContent = 'Tap Pulse 3 times to stabilize the pendulum (0 / 3).';
+        const pulseBtn = document.createElement('button');
+        pulseBtn.type = 'button';
+        pulseBtn.className = 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold';
+        pulseBtn.textContent = 'Send Pendulum Pulse';
+        pulseBtn.addEventListener('click', () => {
+          pulses += 1;
+          status.textContent = `Pendulum stabilized (${pulses} / 3).`;
+          if (pulses >= 3) completeAssignedTask(task);
+        });
+        wrap.append(status, pulseBtn);
+        stage.appendChild(wrap);
+        return;
+      }
+
+      if (task.minigame === 'rune') {
+        const runes = ['☀', '☾', '★'];
+        let idx = 0;
+        const wrap = document.createElement('div');
+        wrap.className = 'space-y-2.5';
+        const info = document.createElement('div');
+        info.className = 'text-xs text-zinc-300';
+        info.textContent = `Chant the altar runes in order (${idx} / ${runes.length}): next is ${runes[idx]}`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold';
+        btn.textContent = `Chant ${runes[idx]}`;
+        btn.addEventListener('click', () => {
+          idx += 1;
+          if (idx >= runes.length) {
+            completeAssignedTask(task);
+          } else {
+            info.textContent = `Chant the altar runes in order (${idx} / ${runes.length}): next is ${runes[idx]}`;
+            btn.textContent = `Chant ${runes[idx]}`;
+          }
+        });
+        wrap.append(info, btn);
+        stage.appendChild(wrap);
+        return;
+      }
+
+      if (task.minigame === 'pairs') {
+        let matched = 0;
+        const wrap = document.createElement('div');
+        wrap.className = 'space-y-2.5';
+        const label = document.createElement('div');
+        label.className = 'text-xs text-zinc-300';
+        label.textContent = 'Reconcile both ledger entries (0 / 2 matched).';
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap gap-2';
+        ['Ledger #104', 'Ledger #209'].forEach((entry) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-white/15 text-xs font-bold';
+          b.textContent = `Verify ${entry}`;
+          b.addEventListener('click', () => {
+            b.disabled = true;
+            b.classList.add('opacity-50');
+            matched += 1;
+            label.textContent = `Reconcile both ledger entries (${matched} / 2 matched).`;
+            if (matched >= 2) completeAssignedTask(task);
+          });
+          row.appendChild(b);
+        });
+        wrap.append(label, row);
+        stage.appendChild(wrap);
+        return;
+      }
+
+      if (task.minigame === 'conduit') {
+        let valveA = false;
+        let valveB = false;
+        const wrap = document.createElement('div');
+        wrap.className = 'space-y-2.5';
+        const info = document.createElement('div');
+        info.className = 'text-xs text-zinc-300';
+        info.textContent = 'Open North and South cellar valves to route pressure.';
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap gap-2';
+        const btnA = document.createElement('button');
+        btnA.type = 'button';
+        btnA.className = 'px-3 py-1.5 rounded-lg bg-zinc-800 border border-white/15 text-xs font-bold';
+        btnA.textContent = 'Open North Valve';
+        const btnB = document.createElement('button');
+        btnB.type = 'button';
+        btnB.className = 'px-3 py-1.5 rounded-lg bg-zinc-800 border border-white/15 text-xs font-bold';
+        btnB.textContent = 'Open South Valve';
+        const checkDone = () => {
+          if (valveA && valveB) completeAssignedTask(task);
+        };
+        btnA.addEventListener('click', () => {
+          valveA = true;
+          btnA.disabled = true;
+          btnA.textContent = 'North Valve Open ✓';
+          checkDone();
+        });
+        btnB.addEventListener('click', () => {
+          valveB = true;
+          btnB.disabled = true;
+          btnB.textContent = 'South Valve Open ✓';
+          checkDone();
+        });
+        row.append(btnA, btnB);
+        wrap.append(info, row);
+        stage.appendChild(wrap);
+        return;
+      }
+
+      if (task.minigame === 'frequency') {
+        const wrap = document.createElement('div');
+        wrap.className = 'space-y-2.5';
+        const label = document.createElement('div');
+        label.className = 'text-xs text-zinc-300';
+        label.textContent = 'Slide radio tuner to 88 MHz (or above) and lock signal.';
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.min = '50';
+        slider.max = '100';
+        slider.value = '55';
+        slider.className = 'w-full accent-amber-400';
+        const valText = document.createElement('div');
+        valText.className = 'text-xs font-mono text-amber-200';
+        valText.textContent = 'Frequency: 55 MHz';
+        slider.addEventListener('input', () => {
+          valText.textContent = `Frequency: ${slider.value} MHz`;
+        });
+        const lockBtn = document.createElement('button');
+        lockBtn.type = 'button';
+        lockBtn.className = 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold';
+        lockBtn.textContent = 'Lock Frequency';
+        lockBtn.addEventListener('click', () => {
+          if (Number(slider.value) >= 88) {
+            completeAssignedTask(task);
+          } else {
+            toast('Tune up to at least 88 MHz first.');
+          }
+        });
+        wrap.append(label, slider, valText, lockBtn);
+        stage.appendChild(wrap);
+        return;
+      }
+
+      let balance = 0;
+      const wrap = document.createElement('div');
+      wrap.className = 'space-y-2.5';
+      const info = document.createElement('div');
+      info.className = 'text-xs text-zinc-300';
+      info.textContent = 'Add weights until Hearth Scale reaches 30 kg (0 / 30 kg).';
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold';
+      addBtn.textContent = 'Add +10 kg Weight';
+      addBtn.addEventListener('click', () => {
+        balance += 10;
+        info.textContent = `Hearth Scale: ${balance} / 30 kg`;
+        if (balance >= 30) completeAssignedTask(task);
+      });
+      wrap.append(info, addBtn, finishBtn('Confirm Balanced'));
+      stage.appendChild(wrap);
+    }
+
     function openMinigame(task) {
       const feedback = document.getElementById('qrFeedback');
       if (!userHasTask(task)) {
@@ -1673,17 +1932,20 @@
         return;
       }
 
+      if (!task.unlocked) {
+        const msg = `Scan station QR ${task.code} first to unlock ${task.title}.`;
+        document.getElementById('minigameBox').classList.add('hidden');
+        if (feedback) feedback.textContent = msg;
+        toast(msg);
+        return;
+      }
+
       const box = document.getElementById('minigameBox');
       const stage = document.getElementById('miniStage');
       box.classList.remove('hidden');
-      document.getElementById('miniTitle').textContent = `${task.title} (${task.code})`;
-      stage.innerHTML = `
-        <p class="text-xs text-zinc-300">Finish <strong class="text-white">${task.title}</strong> to immediately advance your task progress bar.</p>
-        <button id="miniCompleteBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition">
-          Complete Task
-        </button>
-      `;
-      stage.querySelector('#miniCompleteBtn').addEventListener('click', () => completeAssignedTask(task));
+      stage.innerHTML = '';
+      document.getElementById('miniTitle').textContent = `${task.title} · Unlocked via ${task.code}`;
+      mountStationMinigame(task, stage);
     }
 
     document.getElementById('closeMinigameBtn')?.addEventListener('click', () => {
@@ -1745,25 +2007,6 @@
       }
     }
 
-    document.getElementById('fakeTaskBtn').addEventListener('click', () => {
-      if (!MURDERER_ROLES.has(state.role)) return;
-      const slot = Number(document.getElementById('fakeTaskSelect').value);
-      const task = TASKS.find(t => t.slot === slot);
-      if (!task || !userHasTask(task)) {
-        toast("You don't have this task.");
-        return;
-      }
-      if (!task.completed) {
-        task.completed = true;
-        const assignedTasks = TASKS.filter((t) => userHasTask(t));
-        const mySeatObj = state.seats[state.mySeat - 1];
-        if (mySeatObj) mySeatObj.tasksCompleted = assignedTasks.filter((t) => t.completed).length;
-        toast(`Faked task: ${task.title}`);
-        pushRoomState();
-        renderRole();
-      }
-    });
-
     document.getElementById('executionerExecuteBtn')?.addEventListener('click', () => {
       const mySeatObj = state.seats.find((s) => s.num === state.mySeat);
       if (!mySeatObj || !mySeatObj.isExecutioner || mySeatObj.executionerLockedOut || mySeatObj.dead) return;
@@ -1772,19 +2015,23 @@
       if (!targetSeat || targetSeat.dead) return;
 
       targetSeat.dead = true;
+      const targetLabel = `Seat ${targetSeat.num} (${targetSeat.name || 'Player ' + targetSeat.num})`;
       const fb = document.getElementById('executionerFeedback');
       if (!MURDERER_ROLES.has(targetSeat.role)) {
         mySeatObj.executionerLockedOut = true;
         mySeatObj.isExecutioner = false;
         if (fb) {
-          fb.textContent = `Executed Seat ${targetSeat.num} (${targetSeat.name || 'Player ' + targetSeat.num}). Because they were an Innocent, you lose Executioner eligibility for the rest of this round.`;
+          fb.textContent = `Executed ${targetLabel}. Because they were an Innocent, you lose Executioner eligibility for the rest of this round.`;
         }
-        toast(`Executed Seat ${targetSeat.num} — Executioner locked out this round.`);
+        toast(`Executed ${targetLabel} — Executioner locked out this round.`);
       } else {
         if (fb) {
-          fb.textContent = `Executed Seat ${targetSeat.num} (${targetSeat.name || 'Player ' + targetSeat.num}).`;
+          fb.textContent = `Executed ${targetLabel}.`;
         }
-        toast(`Executed Seat ${targetSeat.num}.`);
+        toast(`Executed ${targetLabel}.`);
+      }
+      if (MURDERER_ROLES.has(targetSeat.role)) {
+        resetSevenMinTimerForEveryone(`Executioner eliminated Murderer ${targetLabel}.`);
       }
       pushRoomState();
       renderRole();
@@ -1799,17 +2046,18 @@
 
       state.masonGuessesLeft -= 1;
       const fb = document.getElementById('masonGuessFeedback');
+      const targetLabel = `Seat ${targetSeat.num} (${targetSeat.name || 'Player ' + targetSeat.num})`;
       if (targetSeat.role === guessedRole) {
         targetSeat.dead = true;
         fb.className = 'text-xs font-bold text-emerald-400 min-h-[1rem]';
-        fb.textContent = `Correct! Seat ${targetSeat.num} (${targetSeat.name || 'Player ' + targetSeat.num}) was the ${guessedRole} and is now marked DEAD.`;
-        toast(`Correct guess! ${targetSeat.name || 'Seat ' + targetSeat.num} is DEAD.`);
+        fb.textContent = `Correct! ${targetLabel} was the ${guessedRole} and is now marked DEAD.`;
+        resetSevenMinTimerForEveryone(`Mason killed ${targetLabel} (${guessedRole}).`);
       } else {
         const masonSeat = state.seats.find((s) => s.num === state.mySeat);
         if (masonSeat) masonSeat.dead = true;
         fb.className = 'text-xs font-semibold text-rose-400 min-h-[1rem]';
-        fb.textContent = `Wrong guess for Seat ${targetSeat.num}. You are now marked DEAD. (${state.masonGuessesLeft} guess${state.masonGuessesLeft === 1 ? '' : 'es'} left)`;
-        toast('Incorrect role guess — you are DEAD.');
+        fb.textContent = `Wrong guess for ${targetLabel}. You (Mason) are now marked DEAD. (${state.masonGuessesLeft} guess${state.masonGuessesLeft === 1 ? '' : 'es'} left)`;
+        resetSevenMinTimerForEveryone(`Mason (${state.myName || 'Seat ' + state.mySeat}) died from a wrong guess.`);
       }
       pushRoomState();
       renderRole();
@@ -1857,12 +2105,11 @@
         }
       }
       state.started = true;
-      state.seconds = 420;
-      updateTimerAndPhaseUI();
+      resetSevenMinTimerForEveryone(`Round ${state.round} started.`, false);
       document.getElementById('lobbyView').classList.add('hidden');
       document.getElementById('roleView').classList.remove('hidden');
       renderRole();
-      toast(`Round started — 7 tasks assigned! You are now Seat ${state.mySeat}.`);
+      toast(`Round ${state.round} started — 7:00 timer set to 07:00 and 7 QR tasks assigned!`);
       if (MURDERER_ROLES.has(state.role)) {
         toast(getImposterPartnerText());
       }
