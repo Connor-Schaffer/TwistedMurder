@@ -170,11 +170,11 @@
           <p>Your role, table death info, and role ability are hidden. Complete <strong>100%</strong> of your assigned tasks to drop your delusion by <strong>2</strong>, or your odds of being rolled for the Mason target are <strong>tripled</strong> at round end before reverting to Level 3.</p>
         </div>
 
-        <!-- Executioner Modifier Panel (Only Visible to Current Holder) -->
+        <!-- Executioner Modifier Panel (Crewmates Only · Only Visible to Current Holder) -->
         <div id="executionerModifierBanner" class="hidden glass-card rounded-2xl p-5 border border-yellow-400/50 gold-glow space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-[10px] uppercase tracking-widest font-bold text-yellow-300">Modifier · Hidden Identity</span>
+              <span class="text-[10px] uppercase tracking-widest font-bold text-yellow-300">Crewmate Modifier · Hidden Identity</span>
               <h3 class="font-serif text-xl font-bold text-white">You Hold the Executioner Modifier</h3>
             </div>
             <span id="executionerStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-yellow-500/20 text-yellow-200 border border-yellow-400/40">
@@ -182,7 +182,7 @@
             </span>
           </div>
           <p class="text-xs sm:text-sm text-yellow-100/90 leading-relaxed">
-            Nobody else sees who holds the Executioner modifier. It assigns at round start and automatically rotates once when the 7:00 timer hits <strong>05:00</strong>. Choose a living player to execute—if you execute an Innocent, you lose Executioner eligibility for the rest of this round.
+            Only Crewmates can hold the Executioner ability, and nobody else sees who has it. It assigns to a Crewmate at round start and rotates once to the next Crewmate seat when the 7:00 timer hits <strong>05:00</strong>. Choose a living player to execute—if you execute an Innocent, you lose Executioner eligibility for the rest of this round.
           </p>
           <div class="flex flex-wrap items-center gap-2">
             <select id="executionerTargetSel" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-xs text-white"></select>
@@ -499,15 +499,15 @@
           <div class="rounded-xl bg-amber-950/30 border border-yellow-500/45 p-4 flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-yellow-300">Modifier · Hidden Rotation</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-yellow-300">Crewmate Modifier · Hidden Rotation</span>
                 <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-yellow-500/20 text-yellow-200 border border-yellow-400/40">05:00 Shift</span>
               </div>
               <h4 class="font-serif text-lg font-bold text-yellow-200">Executioner</h4>
-              <p class="text-xs text-zinc-300">Hidden rotating modifier assigned at round start and rotated once automatically when the 7:00 timer hits <strong>05:00</strong>.</p>
+              <p class="text-xs text-zinc-300">Crewmate-only hidden modifier assigned at round start and rotated once to the next Crewmate seat when the 7:00 timer hits <strong>05:00</strong>.</p>
             </div>
             <div>
               <div id="roleDetail-executioner" class="hidden mb-3 rounded-lg bg-black/50 border border-yellow-400/30 p-3 text-[11px] text-zinc-300 space-y-1.5 leading-relaxed">
-                <p><strong class="text-yellow-300">Rules:</strong> Assigned at round start with hidden identity and rotates once automatically to the next seat when the clock reaches 05:00. Executing an Innocent marks them DEAD and locks you out of holding Executioner again this round.</p>
+                <p><strong class="text-yellow-300">Rules:</strong> Only Crewmates (non-Murderers) can hold the Executioner ability. Assigned to an eligible Crewmate seat at round start with hidden identity and rotates once to the next Crewmate seat when the clock reaches 05:00. Executing an Innocent marks them DEAD and locks you out of holding Executioner again this round.</p>
               </div>
               <button type="button" data-role-toggle="roleDetail-executioner" aria-expanded="false" class="role-see-more-btn w-full py-2 rounded-lg bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-400/40 text-yellow-200 text-xs font-bold transition">See More</button>
             </div>
@@ -588,6 +588,26 @@
     const MURDERER_ROLES = new Set(['Grave Robber', 'Mason']);
     const DEFAULT_TOWN_ROLES = ['Investigator', 'Rival'];
     const EXTRA_TOWN_POOL = ['Revenant', 'Ward', 'Amnesiac'];
+
+    function isCrewmateSeat(seat) {
+      return Boolean(seat && !MURDERER_ROLES.has(seat.role));
+    }
+
+    function findCrewmateSeatIndex(startIdx = 0, step = 1) {
+      const len = state.seats.length;
+      if (len === 0) return 0;
+      const eligibleCrewmates = state.seats.filter((s) => isCrewmateSeat(s) && !s.executionerLockedOut);
+      const pool = eligibleCrewmates.length > 0 ? eligibleCrewmates : state.seats.filter((s) => isCrewmateSeat(s));
+      if (pool.length === 0) return ((Number(startIdx) % len) + len) % len;
+      const normalizedStart = ((Number(startIdx) % len) + len) % len;
+      for (let offset = 0; offset < len; offset++) {
+        const candidateIdx = (normalizedStart + offset * step + len * len) % len;
+        if (pool.some((s) => s.num === state.seats[candidateIdx]?.num)) {
+          return candidateIdx;
+        }
+      }
+      return state.seats.findIndex((s) => s.num === pool[0].num);
+    }
 
     function shuffleArray(list) {
       const copy = [...list];
@@ -676,17 +696,19 @@
     }
 
     function syncExecutionerFlags(seatIdx) {
-      state.executionerIndex = ((Number(seatIdx) % 6) + 6) % 6;
+      const crewIdx = findCrewmateSeatIndex(seatIdx, 1);
+      state.executionerIndex = crewIdx;
       state.seats.forEach((s, idx) => {
-        s.isExecutioner = idx === state.executionerIndex && !s.executionerLockedOut;
+        s.isExecutioner = idx === crewIdx && isCrewmateSeat(s) && !s.executionerLockedOut;
       });
     }
 
     function rotateExecutionerOnce() {
       if (state.execRotatedAtFiveMin) return;
       state.execRotatedAtFiveMin = true;
-      const nextIdx = ((Number(state.executionerIndex) || 0) + 1) % 6;
-      syncExecutionerFlags(nextIdx);
+      const currentIdx = ((Number(state.executionerIndex) || 0) % 6 + 6) % 6;
+      const nextCrewIdx = findCrewmateSeatIndex((currentIdx + 1) % 6, 1);
+      syncExecutionerFlags(nextCrewIdx);
     }
 
     const state = {
@@ -931,7 +953,7 @@
           uid: s.uid || null,
           role: s.role,
           dead: Boolean(s.dead),
-          isExecutioner: Boolean(s.isExecutioner),
+          isExecutioner: Boolean(s.isExecutioner && isCrewmateSeat(s)),
           executionerLockedOut: Boolean(s.executionerLockedOut),
           delusion: s.delusion || 0,
           masonTargetMultiplier: s.masonTargetMultiplier || 1,
@@ -1007,6 +1029,9 @@
           tasksCompleted: s.tasksCompleted || 0,
           assignedSlots: Array.isArray(s.assignedSlots) ? s.assignedSlots.map(Number) : []
         }));
+      }
+      if (state.started) {
+        syncExecutionerFlags(state.executionerIndex);
       }
     }
 
@@ -1106,12 +1131,12 @@
         let shouldSync = false;
 
         if (!state.execRotatedAtFiveMin && prevSeconds > 300 && state.seconds <= 300) {
-          const wasMyTurn = state.seats[state.mySeat - 1]?.isExecutioner;
+          const wasMyTurn = Boolean(!MURDERER_ROLES.has(state.role) && state.seats[state.mySeat - 1]?.isExecutioner);
           rotateExecutionerOnce();
           shouldSync = true;
-          const nowMyTurn = state.seats[state.mySeat - 1]?.isExecutioner;
+          const nowMyTurn = Boolean(!MURDERER_ROLES.has(state.role) && state.seats[state.mySeat - 1]?.isExecutioner);
           if (nowMyTurn && !wasMyTurn) {
-            toast('You now hold the hidden Executioner modifier!');
+            toast('You now hold the hidden Crewmate Executioner modifier!');
           }
           renderRole();
         }
@@ -1402,7 +1427,7 @@
       const isTrickster = state.tricksterSeatNum === state.mySeat;
       const mySeatObj = state.seats.find((s) => s.num === state.mySeat) || null;
       const isDead = Boolean(mySeatObj && mySeatObj.dead);
-      const isExecutionerHolder = Boolean(!isDead && mySeatObj && mySeatObj.isExecutioner && !mySeatObj.executionerLockedOut);
+      const isExecutionerHolder = Boolean(!isMurderer && !isDead && mySeatObj && mySeatObj.isExecutioner && !mySeatObj.executionerLockedOut);
       const isOverdrive = !isMurderer && state.delusion >= 4;
       state.team = isTrickster ? 'trickster' : (isMurderer ? 'murderer' : 'town');
 
@@ -2009,7 +2034,7 @@
 
     document.getElementById('executionerExecuteBtn')?.addEventListener('click', () => {
       const mySeatObj = state.seats.find((s) => s.num === state.mySeat);
-      if (!mySeatObj || !mySeatObj.isExecutioner || mySeatObj.executionerLockedOut || mySeatObj.dead) return;
+      if (!mySeatObj || MURDERER_ROLES.has(mySeatObj.role) || !mySeatObj.isExecutioner || mySeatObj.executionerLockedOut || mySeatObj.dead) return;
       const targetNum = Number(document.getElementById('executionerTargetSel').value);
       const targetSeat = state.seats.find((s) => s.num === targetNum);
       if (!targetSeat || targetSeat.dead) return;
