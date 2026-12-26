@@ -79,7 +79,7 @@
             V1 Classic Manor
           </span>
           <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-white pt-1">Enter the Manor</h2>
-          <p class="text-xs sm:text-sm text-zinc-400">Set your display name and enter or re-enter a room code.</p>
+          <p class="text-xs sm:text-sm text-zinc-400">Set your display name and enter a room—your seat is assigned automatically in join order.</p>
         </div>
 
         <div class="space-y-3.5">
@@ -106,11 +106,12 @@
     <section id="lobbyView" class="hidden space-y-4">
       <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 class="font-serif text-xl font-bold text-white">Manor Lobby &amp; Seat Selection</h2>
-          <p class="text-xs text-zinc-400 mt-1">Each round deals Grave Robber, Mason, Investigator, Rival, plus 2 random roles from Revenant, Ward, and Amnesiac.</p>
+          <h2 class="font-serif text-xl font-bold text-white">Manor Lobby &amp; Seat Roster</h2>
+          <p class="text-xs text-zinc-400 mt-1">Seats are locked in join order (1st in = Seat 1, 2nd = Seat 2, etc.) and cannot be changed. Each round deals Grave Robber, Mason, Investigator, Rival, plus 2 random roles from Revenant, Ward, and Amnesiac.</p>
         </div>
         <div class="flex flex-wrap items-end gap-2">
           <input id="displayNameInput" type="text" maxlength="24" placeholder="Your name" class="px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white" />
+          <button id="updateNameBtn" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-zinc-200">Update Name</button>
           <button id="startRoundBtn" type="button" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-xs font-bold text-white">Start Round</button>
         </div>
       </div>
@@ -259,14 +260,18 @@
         <!-- Revenant Whisper Panel -->
         <div class="glass-card rounded-2xl p-5 border border-purple-400/30 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] uppercase tracking-widest font-bold text-purple-300">Spectral Whispers (20-Word Cap)</span>
+            <span class="text-[11px] uppercase tracking-widest font-bold text-purple-300">Spectral Whispers (20-Word Cap · Private or All)</span>
             <span id="whisperWordCount" class="text-[11px] font-mono text-zinc-400">0 / 20 words</span>
           </div>
           <div id="whisperComposerWrap" class="hidden space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="whisperTargetSelect" class="text-[11px] font-bold uppercase tracking-wider text-purple-200">Recipient:</label>
+              <select id="whisperTargetSelect" class="px-3 py-1.5 rounded-xl bg-black/60 border border-white/15 text-xs text-white"></select>
+            </div>
             <textarea id="whisperInput" rows="2" placeholder="Only the Revenant can send whispers (20 words max)..." class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white"></textarea>
             <button id="sendWhisperBtn" type="button" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white">Send Spectral Whisper</button>
           </div>
-          <p id="whisperReceiveOnlyNote" class="text-xs text-zinc-400">Only the Revenant can whisper; incoming spectral messages appear below.</p>
+          <p id="whisperReceiveOnlyNote" class="text-xs text-zinc-400">Only the Revenant can whisper; private and broadcast spectral messages addressed to you appear below.</p>
           <div id="whisperFeed" class="space-y-1.5 text-xs text-purple-100/90"></div>
         </div>
       </div>
@@ -436,12 +441,12 @@
                 <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-blue-500/20 text-blue-200 border border-blue-400/40">Whisper</span>
               </div>
               <h4 class="font-serif text-lg font-bold text-blue-200">Revenant</h4>
-              <p class="text-xs text-zinc-300">The only role able to send <strong>Spectral Whispers</strong> (up to 20 words). Higher delusion drops words for Town listeners.</p>
+              <p class="text-xs text-zinc-300">Sends private or broadcast <strong>Spectral Whispers</strong> (up to 20 words). Higher delusion drops words for Town listeners.</p>
             </div>
             <div>
               <div id="roleDetail-revenant" class="hidden mb-3 rounded-lg bg-black/50 border border-blue-400/30 p-3 text-[11px] text-zinc-300 space-y-1.5 leading-relaxed">
                 <p><strong class="text-blue-300">Alignment &amp; Win Condition:</strong> Town team (2 of 3 random pool).</p>
-                <p><strong class="text-blue-300">Ability &amp; Limits:</strong> Send short spectral messages capped at 20 words.</p>
+                <p><strong class="text-blue-300">Ability &amp; Limits:</strong> Send private whispers to a chosen player or broadcast whispers capped at 20 words.</p>
               </div>
               <button type="button" data-role-toggle="roleDetail-revenant" aria-expanded="false" class="role-see-more-btn w-full py-2 rounded-lg bg-blue-500/20 hover:bg-blue-500/30 border border-blue-400/40 text-blue-200 text-xs font-bold transition">See More</button>
             </div>
@@ -514,6 +519,69 @@
     let roomUnsubscribe = null;
     let isRemoteUpdate = false;
     let lastSyncedRound = 0;
+
+    function normalizeWhisperList(rawWhispers) {
+      if (!Array.isArray(rawWhispers)) return [];
+      return rawWhispers
+        .map((item) => {
+          if (typeof item === 'string') {
+            return { text: item, toSeat: null, toLabel: 'All', fromSeat: null, fromLabel: 'Revenant' };
+          }
+          if (item && typeof item === 'object') {
+            return {
+              text: String(item.text || ''),
+              toSeat: item.toSeat === null || item.toSeat === undefined ? null : Number(item.toSeat),
+              toLabel: String(item.toLabel || (item.toSeat ? `Seat ${item.toSeat}` : 'All')),
+              fromSeat: item.fromSeat === null || item.fromSeat === undefined ? null : Number(item.fromSeat),
+              fromLabel: String(item.fromLabel || 'Revenant')
+            };
+          }
+          return null;
+        })
+        .filter((w) => w && w.text.trim().length > 0);
+    }
+
+    function canCurrentPlayerSeeWhisper(w) {
+      if (w.toSeat === null || w.toSeat === undefined) return true;
+      return Number(w.toSeat) === Number(state.mySeat) || Number(w.fromSeat) === Number(state.mySeat);
+    }
+
+    function formatWhisperEntry(w) {
+      const tag = w.toSeat
+        ? `<span class="px-1.5 py-0.5 rounded bg-fuchsia-500/20 border border-fuchsia-400/30 text-fuchsia-200 font-bold text-[10px] mr-1.5">Private → ${w.toLabel}</span>`
+        : `<span class="px-1.5 py-0.5 rounded bg-purple-500/20 border border-purple-400/30 text-purple-200 font-bold text-[10px] mr-1.5">All</span>`;
+      return `<div class="rounded-lg bg-purple-950/40 border border-purple-400/20 px-3 py-1.5">${tag}"${w.text}"</div>`;
+    }
+
+    function renderWhispers() {
+      const visible = state.whispers.filter(canCurrentPlayerSeeWhisper);
+      const html = visible.length
+        ? visible.map(formatWhisperEntry).join('')
+        : '<div class="text-zinc-500">No whispers addressed to you yet.</div>';
+      const whisperFeed = document.getElementById('whisperFeed');
+      if (whisperFeed) whisperFeed.innerHTML = html;
+      const deathFeed = document.getElementById('deathWhisperFeed');
+      if (deathFeed) {
+        deathFeed.innerHTML = visible.length
+          ? visible.map(formatWhisperEntry).join('')
+          : '<div class="text-zinc-500">No whispers received yet.</div>';
+      }
+    }
+
+    function renderWhisperTargetOptions() {
+      const select = document.getElementById('whisperTargetSelect');
+      if (!select) return;
+      const prev = select.value;
+      const others = state.seats.filter((s) => s.num !== state.mySeat && Boolean(s.name));
+      const options = [
+        '<option value="ALL">All Players (Broadcast)</option>',
+        ...others.map((s) => `<option value="${s.num}">Private → Seat ${s.num} (${s.name})</option>`)
+      ];
+      select.innerHTML = options.join('');
+      if (prev && Array.from(select.options).some((opt) => opt.value === prev)) {
+        select.value = prev;
+      }
+    }
 
     async function initCloudSync() {
       if (!firebaseConfig) {
@@ -594,6 +662,28 @@
       }
     }
 
+    function assignFirstOpenSeatForMe(name) {
+      const existingByUid = currentUser
+        ? state.seats.find((s) => s.uid && s.uid === currentUser.uid)
+        : null;
+      const existingByName = state.seats.find(
+        (s) => s.name && s.name.trim().toLowerCase() === name.trim().toLowerCase()
+      );
+      const keepSeat = existingByUid || existingByName;
+      if (keepSeat) {
+        state.mySeat = keepSeat.num;
+        keepSeat.name = name;
+        if (currentUser) keepSeat.uid = currentUser.uid;
+        return keepSeat.num;
+      }
+      const openSeat = state.seats.find((s) => !s.name || !s.name.trim());
+      const assigned = openSeat ? openSeat.num : state.mySeat;
+      state.mySeat = assigned;
+      state.seats[assigned - 1].name = name;
+      if (currentUser) state.seats[assigned - 1].uid = currentUser.uid;
+      return assigned;
+    }
+
     function attachRoomListener(code) {
       detachRoomListener();
       if (!db || !currentUser || !code) return;
@@ -611,7 +701,7 @@
             state.tricksterSeatNum = data.tricksterSeatNum ?? null;
             state.tricksterRolledForPeriod = Boolean(data.tricksterRolledForPeriod);
             state.tricksterWon = Boolean(data.tricksterWon);
-            state.whispers = Array.isArray(data.whispers) ? data.whispers : [];
+            state.whispers = normalizeWhisperList(data.whispers);
 
             if (typeof data.seconds === 'number') {
               state.seconds = data.seconds;
@@ -621,6 +711,7 @@
               state.seats = data.seats.map((s, idx) => ({
                 num: s.num || idx + 1,
                 name: s.name || null,
+                uid: s.uid || null,
                 role: s.role || 'Investigator',
                 dead: Boolean(s.dead),
                 isExecutioner: Boolean(s.isExecutioner),
@@ -630,10 +721,18 @@
               }));
             }
 
+            if (!state.started && state.inRoom) {
+              const mySeatObj = state.seats[state.mySeat - 1];
+              if (!mySeatObj || !mySeatObj.name) {
+                assignFirstOpenSeatForMe(state.myName || `Player ${state.mySeat}`);
+              }
+            }
+
             const mine = state.seats[state.mySeat - 1];
             if (mine) {
               state.role = mine.role;
               state.delusion = mine.delusion || 0;
+              if (mine.name) state.myName = mine.name;
             }
 
             if (state.started && state.round !== lastSyncedRound) {
@@ -673,10 +772,7 @@
             if (timerEl) timerEl.textContent = `${m}:${s}`;
             const deathTimer = document.getElementById('deathTimerDisplay');
             if (deathTimer) deathTimer.textContent = `${m}:${s}`;
-            const whisperFeed = document.getElementById('whisperFeed');
-            if (whisperFeed) {
-              whisperFeed.innerHTML = state.whispers.map(w => `<div class="rounded-lg bg-purple-950/40 border border-purple-400/20 px-3 py-1.5">"${w}"</div>`).join('');
-            }
+            renderWhispers();
           } finally {
             isRemoteUpdate = false;
           }
@@ -778,7 +874,8 @@
       whispers: [],
       seats: Array.from({ length: 6 }, (_, i) => ({
         num: i + 1,
-        name: i === 0 ? 'Player 1' : null,
+        name: null,
+        uid: null,
         role: 'Investigator',
         dead: false,
         isExecutioner: false,
@@ -848,7 +945,7 @@
       state.myName = cleanName;
       state.inRoom = true;
       state.started = false;
-      state.seats.forEach((s) => { if (s.num === state.mySeat) s.name = cleanName; });
+      const assignedSeat = assignFirstOpenSeatForMe(cleanName);
       document.getElementById('displayNameInput').value = cleanName;
       document.getElementById('entryView').classList.add('hidden');
       document.getElementById('roleView').classList.add('hidden');
@@ -857,7 +954,7 @@
       renderSeats();
       attachRoomListener(cleanCode);
       pushRoomState();
-      toast(`Entered room ${cleanCode}.`);
+      toast(`Entered room ${cleanCode} — locked into Seat ${assignedSeat}.`);
     }
 
     function toast(msg) {
@@ -911,27 +1008,24 @@
 
     function renderSeats() {
       const g = document.getElementById('seatsGrid');
-      g.innerHTML = state.seats.map(s => `
-        <div class="glass-card rounded-2xl p-4 flex items-center justify-between border ${s.num === state.mySeat ? 'border-amber-400/60 gold-glow' : 'border-white/10'}">
-          <div>
-            <div class="text-[11px] text-zinc-400 font-bold uppercase">Seat ${s.num}</div>
-            <div class="text-sm font-bold text-white">${s.name || 'UNASSIGNED'}</div>
+      g.innerHTML = state.seats.map(s => {
+        const isMine = s.num === state.mySeat;
+        const occupant = s.name ? s.name : 'Open Seat';
+        const statusBadge = isMine
+          ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-zinc-950">Your Locked Seat</span>'
+          : s.name
+            ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-zinc-200 border border-white/10">Occupied</span>'
+            : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">Open</span>';
+        return `
+          <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3 border ${isMine ? 'border-amber-400/60 gold-glow' : 'border-white/10'}">
+            <div>
+              <div class="text-[11px] text-zinc-400 font-bold uppercase">Seat ${s.num}</div>
+              <div class="text-sm font-bold ${s.name ? 'text-white' : 'text-zinc-500'}">${occupant}</div>
+            </div>
+            ${statusBadge}
           </div>
-          <button data-seat="${s.num}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${s.num === state.mySeat ? 'bg-amber-500 text-zinc-950' : 'bg-white/10 text-white'}">
-            ${s.num === state.mySeat ? 'Your Seat' : 'Claim'}
-          </button>
-        </div>
-      `).join('');
-      g.querySelectorAll('[data-seat]').forEach(btn => btn.addEventListener('click', () => {
-        const n = Number(btn.dataset.seat);
-        const name = document.getElementById('displayNameInput').value.trim() || `Player ${n}`;
-        state.seats.forEach(x => { if (x.num === state.mySeat) x.name = null; });
-        state.mySeat = n;
-        state.myName = name;
-        state.seats[n - 1].name = name;
-        renderSeats();
-        pushRoomState();
-      }));
+        `;
+      }).join('');
     }
 
     function renderRole() {
@@ -1125,6 +1219,10 @@
       document.getElementById('whisperComposerWrap').classList.toggle('hidden', !isRevenant);
       document.getElementById('whisperReceiveOnlyNote').classList.toggle('hidden', isRevenant);
       document.getElementById('whisperWordCount').classList.toggle('hidden', !isRevenant);
+      if (isRevenant) {
+        renderWhisperTargetOptions();
+      }
+      renderWhispers();
 
       const fakeBox = document.getElementById('fakeTaskBox');
       fakeBox.classList.toggle('hidden', !isMurderer);
@@ -1188,11 +1286,7 @@
       const m = String(Math.floor(state.seconds / 60)).padStart(2, '0');
       const s = String(state.seconds % 60).padStart(2, '0');
       document.getElementById('deathTimerDisplay').textContent = `${m}:${s}`;
-
-      const deathFeed = document.getElementById('deathWhisperFeed');
-      deathFeed.innerHTML = state.whispers.length
-        ? state.whispers.map((w) => `<div class="rounded-lg bg-purple-950/40 border border-purple-400/20 px-3 py-1.5">"${w}"</div>`).join('')
-        : '<div class="text-zinc-500">No whispers received yet.</div>';
+      renderWhispers();
     }
 
     function openMinigame(task) {
@@ -1231,6 +1325,16 @@
         }
       });
     }
+
+    document.getElementById('updateNameBtn').addEventListener('click', () => {
+      const cleanName = document.getElementById('displayNameInput').value.trim() || `Player ${state.mySeat}`;
+      state.myName = cleanName;
+      const mySeatObj = state.seats[state.mySeat - 1];
+      if (mySeatObj) mySeatObj.name = cleanName;
+      renderSeats();
+      pushRoomState();
+      toast(`Updated display name to ${cleanName}.`);
+    });
 
     document.getElementById('openCameraBtn').addEventListener('click', async () => {
       const feedback = document.getElementById('qrFeedback');
@@ -1377,14 +1481,26 @@
       }
       const raw = document.getElementById('whisperInput').value.trim();
       if (!raw) return;
+      const targetVal = document.getElementById('whisperTargetSelect')?.value || 'ALL';
+      const targetSeatNum = targetVal === 'ALL' ? null : Number(targetVal);
+      const targetSeatObj = targetSeatNum ? state.seats.find((s) => s.num === targetSeatNum) : null;
+      const toLabel = targetSeatNum
+        ? `Seat ${targetSeatNum}${targetSeatObj?.name ? ` (${targetSeatObj.name})` : ''}`
+        : 'All';
       const delivered = applyDelusionDrop(raw, getEffectiveDelusionLevel());
-      state.whispers.unshift(delivered);
-      document.getElementById('whisperFeed').innerHTML = state.whispers.map(w => `<div class="rounded-lg bg-purple-950/40 border border-purple-400/20 px-3 py-1.5">"${w}"</div>`).join('');
+      state.whispers.unshift({
+        text: delivered,
+        toSeat: targetSeatNum,
+        toLabel,
+        fromSeat: state.mySeat,
+        fromLabel: state.myName || `Seat ${state.mySeat}`
+      });
+      renderWhispers();
       document.getElementById('whisperInput').value = '';
       document.getElementById('whisperWordCount').textContent = '0 / 20 words';
       syncDeathScreen();
       pushRoomState();
-      toast('Whisper sent.');
+      toast(targetSeatNum ? `Private whisper sent to ${toLabel}.` : 'Broadcast whisper sent.');
     });
 
     document.getElementById('deathLeaveRoomBtn')?.addEventListener('click', () => {
