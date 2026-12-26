@@ -36,7 +36,7 @@
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="font-serif text-base font-bold text-amber-100">Murder Mystery · V1 Classic Manor</h1>
-        <p class="text-[11px] text-zinc-400 uppercase tracking-wider">2 Murderers + Inv + Rival + 2 Random (Rev/Ward/Amn) · No Host Panel</p>
+        <p class="text-[11px] text-zinc-400 uppercase tracking-wider">2 Murderers + Inv + Rival + 2 Random (Rev/Ward/Amn) · 7 Tasks/Round</p>
       </div>
       <div class="flex items-center gap-2">
         <span id="roomCodeBadge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">Room MANOR6</span>
@@ -223,12 +223,12 @@
           <p id="roleAbilityFeedback" class="text-xs text-zinc-300 min-h-[1rem]"></p>
         </div>
 
-        <!-- Assigned Tasks Panel -->
+        <!-- Assigned Tasks Panel (7 Per Round) -->
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-300">Your Assigned Station Tasks</span>
-              <h3 class="text-lg font-bold text-white">Completed: <span id="taskProgressLabel">0 / 5</span></h3>
+              <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-300">Your Assigned Station Tasks (7 Per Round)</span>
+              <h3 class="text-lg font-bold text-white">Completed: <span id="taskProgressLabel">0 / 7</span></h3>
             </div>
             <button id="openCameraBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition">
               Scan Station QR
@@ -313,14 +313,13 @@
         <button id="backBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-amber-200 text-xs font-bold transition">Back</button>
       </div>
 
-      <!-- Round Flow Infographic -->
       <div class="space-y-2.5">
         <h3 class="font-serif text-base font-bold text-amber-200">1. Round Flow &amp; Phase Order</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="rounded-xl bg-black/45 border border-white/10 p-4 space-y-1">
             <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Setup</div>
-            <div class="font-bold text-white">6-Player Deal</div>
-            <p class="text-xs text-zinc-400">Deals Grave Robber and Mason, plus Investigator, Rival, and 2 random roles from Revenant, Ward, and Amnesiac.</p>
+            <div class="font-bold text-white">6-Player Deal &amp; 7 Tasks</div>
+            <p class="text-xs text-zinc-400">Deals Grave Robber and Mason, plus Investigator, Rival, and 2 random roles from Revenant, Ward, and Amnesiac, with 7 assigned tasks per round.</p>
           </div>
           <div class="rounded-xl bg-black/45 border border-amber-400/30 p-4 space-y-1">
             <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Phase 1 · 2-Minute Rest Period</div>
@@ -340,7 +339,6 @@
         </div>
       </div>
 
-      <!-- Roles Infographic with Interactive "See More" Deep-Dives -->
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="font-serif text-base font-bold text-amber-200">2. All Roles &amp; Modifiers</h3>
@@ -348,7 +346,6 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          <!-- Grave Robber -->
           <div class="rounded-xl bg-red-950/30 border border-red-500/45 p-4 flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
@@ -361,14 +358,12 @@
             <div>
               <div id="roleDetail-graverobber" class="hidden mb-3 rounded-lg bg-black/50 border border-red-400/30 p-3 text-[11px] text-zinc-300 space-y-1.5 leading-relaxed">
                 <p><strong class="text-red-300">Alignment &amp; Win Condition:</strong> Murderer team (paired with Mason). Win by eliminating Town until only 1 innocent remains alive before the timer runs out.</p>
-                <p><strong class="text-red-300">Passive Traits:</strong> Completely immune to Delusion (always reads Level 0). Has access to <strong>Fake Tasks</strong> to check off station slots without scanning physical QR codes.</p>
-                <p><strong class="text-red-300">Ability &amp; Limits:</strong> Disabled during the first 2:00 rest period (timer above 05:00). Once the clock reaches 05:00, select a living seat and click <strong>Mark DEAD</strong> to update the table and reset the 7:00 timer.</p>
+                <p><strong class="text-red-300">Passive Traits:</strong> Completely immune to Delusion (always reads Level 0). Has access to <strong>Fake Tasks</strong> to check off station slots.</p>
               </div>
               <button type="button" data-role-toggle="roleDetail-graverobber" aria-expanded="false" class="role-see-more-btn w-full py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-red-200 text-xs font-bold transition">See More</button>
             </div>
           </div>
 
-          <!-- Mason -->
           <div class="rounded-xl bg-red-950/30 border border-red-500/45 p-4 flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
@@ -387,7 +382,6 @@
             </div>
           </div>
 
-          <!-- Investigator -->
           <div class="rounded-xl bg-blue-950/30 border border-blue-500/45 p-4 flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
@@ -406,7 +400,6 @@
             </div>
           </div>
 
-          <!-- Rival -->
           <div class="rounded-xl bg-blue-950/30 border border-blue-500/45 p-4 flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
@@ -425,7 +418,6 @@
             </div>
           </div>
 
-          <!-- Ward -->
           <div class="rounded-xl bg-blue-950/30 border border-blue-500/45 p-4 flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
@@ -444,7 +436,6 @@
             </div>
           </div>
 
-          <!-- Revenant -->
           <div class="rounded-xl bg-blue-950/30 border border-blue-500/45 p-4 flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
@@ -463,7 +454,6 @@
             </div>
           </div>
 
-          <!-- Amnesiac -->
           <div class="rounded-xl bg-blue-950/30 border border-blue-500/45 p-4 flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
@@ -482,7 +472,6 @@
             </div>
           </div>
 
-          <!-- Trickster Modifier -->
           <div class="rounded-xl bg-amber-950/30 border border-yellow-500/45 p-4 flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
@@ -524,6 +513,8 @@
         };
     const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
 
+    const TASKS_PER_ROUND = 7;
+
     let db = null;
     let auth = null;
     let currentUser = null;
@@ -541,7 +532,7 @@
       { slot: 7, code: 'STN-KTC-07-R1', title: 'Balance Hearth Weights' }
     ];
 
-    const TASKS = ALL_STATIONS.map(t => ({ ...t, assigned: false, unlocked: false, completed: false }));
+    const TASKS = ALL_STATIONS.map(t => ({ ...t, assigned: true, unlocked: true, completed: false }));
 
     const DELUSION_LEVELS = {
       0: { label: 'Level 0 — Clear', fill: '0%', tag: 'Empty', barClass: 'h-full transition-all duration-500 bg-transparent', textClass: 'text-emerald-300', desc: 'Your mind is clear. Readings are unaffected by delusion.' },
@@ -602,13 +593,17 @@
       }
     }
 
-    function assignTasksForRound(roundNum, seatNum) {
+    function buildRoundTaskSlots(roundNum, seatNum) {
       const slots = ALL_STATIONS.map((st) => st.slot);
       const rotated = slots.map((_, idx) => slots[(idx + (roundNum - 1) + (seatNum - 1)) % slots.length]);
-      const personalSlots = new Set(rotated.slice(0, 5));
+      return rotated.slice(0, TASKS_PER_ROUND);
+    }
+
+    function assignTasksForRound(roundNum, seatNum) {
+      const personalSlots = new Set(buildRoundTaskSlots(roundNum, seatNum));
       TASKS.forEach((t) => {
         t.assigned = personalSlots.has(t.slot);
-        t.unlocked = false;
+        t.unlocked = true;
         t.completed = false;
       });
       state.assignedTaskSlots = Array.from(personalSlots);
@@ -618,18 +613,16 @@
 
     function ensureAssignedTasksLoaded() {
       const mySeatObj = state.seats.find((s) => s.num === state.mySeat);
-      const slots = Array.isArray(mySeatObj?.assignedSlots) && mySeatObj.assignedSlots.length > 0
+      const slots = Array.isArray(mySeatObj?.assignedSlots) && mySeatObj.assignedSlots.length >= TASKS_PER_ROUND
         ? mySeatObj.assignedSlots
-        : (Array.isArray(state.assignedTaskSlots) && state.assignedTaskSlots.length > 0
+        : (Array.isArray(state.assignedTaskSlots) && state.assignedTaskSlots.length >= TASKS_PER_ROUND
             ? state.assignedTaskSlots
-            : null);
-      if (!slots) {
-        assignTasksForRound(state.round || 1, state.mySeat || 1);
-        return;
-      }
-      const slotSet = new Set(slots.map(Number));
+            : buildRoundTaskSlots(state.round || 1, state.mySeat || 1));
+      const slotSet = new Set(slots.map(Number).slice(0, TASKS_PER_ROUND));
+      state.assignedTaskSlots = Array.from(slotSet);
       TASKS.forEach((t) => {
         t.assigned = slotSet.has(t.slot);
+        t.unlocked = true;
       });
     }
 
@@ -657,7 +650,7 @@
       tricksterSeatNum: null,
       tricksterRolledForPeriod: false,
       tricksterWon: false,
-      assignedTaskSlots: [],
+      assignedTaskSlots: ALL_STATIONS.map((st) => st.slot),
       whispers: [],
       seats: Array.from({ length: 6 }, (_, i) => ({
         num: i + 1,
@@ -669,7 +662,7 @@
         delusion: 0,
         masonTargetMultiplier: 1,
         tasksCompleted: 0,
-        assignedSlots: []
+        assignedSlots: ALL_STATIONS.map((st) => st.slot)
       }))
     };
 
@@ -1093,7 +1086,7 @@
       }
 
       matchedTask.unlocked = true;
-      if (feedback) feedback.textContent = `Scanned ${matchedTask.code} — unlocked ${matchedTask.title}.`;
+      if (feedback) feedback.textContent = `Scanned ${matchedTask.code} — opened ${matchedTask.title}.`;
       if (statusEl) statusEl.textContent = `Detected ${matchedTask.code}! Opening task…`;
       toast(`Station QR detected: ${matchedTask.title}`);
       renderRole();
@@ -1177,7 +1170,7 @@
         delusion: 0,
         masonTargetMultiplier: 1,
         tasksCompleted: 0,
-        assignedSlots: []
+        assignedSlots: ALL_STATIONS.map((st) => st.slot)
       }));
 
       if (db && currentUser) {
@@ -1313,7 +1306,7 @@
         ? 'Your mind is in Overdrive (Level 4). Your role and abilities are hidden until you recover.'
         : isMurderer
           ? `Murderer role. ${getImposterPartnerText()} Coordinate with your partner (${partnerNameLabel}), fake tasks if needed, and eliminate Town before time runs out.`
-          : 'Town role. Physically scan each of your assigned station QR codes to unlock and complete your tasks.';
+          : 'Town role. Open each of your 7 assigned station tasks and complete it to advance your progress bar.';
       renderDelusionBar();
       document.getElementById('overdriveLockoutNotice').classList.toggle('hidden', !isOverdrive);
       document.getElementById('tricksterModifierBanner').classList.toggle('hidden', !isTrickster || isDead);
@@ -1493,7 +1486,7 @@
       }
 
       const assignedTasks = TASKS.filter((t) => userHasTask(t));
-      const totalAssigned = assignedTasks.length || 1;
+      const totalAssigned = assignedTasks.length || TASKS_PER_ROUND;
       const done = assignedTasks.filter((t) => t.completed).length;
       document.getElementById('taskProgressLabel').textContent = `${done} / ${assignedTasks.length}`;
       document.getElementById('taskProgressBar').style.width = `${Math.round((done / totalAssigned) * 100)}%`;
@@ -1502,8 +1495,8 @@
       list.innerHTML = '';
       assignedTasks.forEach((t) => {
         const row = document.createElement('div');
-        row.className = `w-full rounded-xl border p-3 flex items-center justify-between ${
-          t.completed ? 'bg-emerald-950/30 border-emerald-500/40' : t.unlocked ? 'bg-amber-500/15 border-amber-400' : 'bg-black/35 border-white/10'
+        row.className = `w-full rounded-xl border p-3 flex items-center justify-between gap-2 ${
+          t.completed ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-black/35 border-white/10'
         }`;
         row.innerHTML = `
           <div>
@@ -1512,9 +1505,7 @@
           </div>
           ${t.completed
             ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Done</span>'
-            : t.unlocked
-              ? '<button class="open-mini px-3 py-1 rounded-lg bg-amber-500 text-zinc-950 text-[11px] font-bold">Open Task</button>'
-              : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">Scan QR</span>'}
+            : '<button type="button" class="open-mini px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-[11px] font-bold transition">Open Task</button>'}
         `;
         const b = row.querySelector('.open-mini');
         if (b) b.addEventListener('click', () => openMinigame(t));
@@ -1549,6 +1540,31 @@
       renderWhispers();
     }
 
+    function completeAssignedTask(task) {
+      if (!task || !userHasTask(task)) {
+        toast("You don't have this task.");
+        return;
+      }
+      if (task.completed) return;
+      task.completed = true;
+      const assignedTasks = TASKS.filter((t) => userHasTask(t));
+      const allDone = assignedTasks.length > 0 && assignedTasks.every((t) => t.completed);
+      if (allDone && state.delusion > 0) {
+        state.delusion = Math.max(0, state.delusion - 2);
+      } else if (state.delusion > 0 && state.delusion < 4) {
+        state.delusion -= 1;
+      }
+      document.getElementById('minigameBox').classList.add('hidden');
+      toast(allDone ? 'All 7 tasks complete! Delusion dropped by 2.' : `Completed ${task.title}!`);
+      const mySeatObj = state.seats[state.mySeat - 1];
+      if (mySeatObj) {
+        mySeatObj.delusion = state.delusion;
+        mySeatObj.tasksCompleted = assignedTasks.filter((t) => t.completed).length;
+      }
+      pushRoomState();
+      renderRole();
+    }
+
     function openMinigame(task) {
       const feedback = document.getElementById('qrFeedback');
       if (!userHasTask(task)) {
@@ -1563,42 +1579,13 @@
       const stage = document.getElementById('miniStage');
       box.classList.remove('hidden');
       document.getElementById('miniTitle').textContent = `${task.title} (${task.code})`;
-      const target = Math.floor(100 + Math.random() * 899);
       stage.innerHTML = `
-        <p class="text-xs text-zinc-300">Enter verification code <strong class="text-amber-300 font-mono">${target}</strong> to complete this task:</p>
-        <div class="flex gap-2">
-          <input id="miniAns" type="text" placeholder="Type ${target}" class="flex-1 px-3 py-1.5 rounded-lg bg-black/60 border border-white/15 text-xs font-mono text-white" />
-          <button id="miniSubmit" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold">Finish Task</button>
-        </div>
+        <p class="text-xs text-zinc-300">Finish <strong class="text-white">${task.title}</strong> to immediately advance your task progress bar.</p>
+        <button id="miniCompleteBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition">
+          Complete Task
+        </button>
       `;
-      stage.querySelector('#miniSubmit').addEventListener('click', () => {
-        if (!userHasTask(task)) {
-          toast("You don't have this task.");
-          box.classList.add('hidden');
-          return;
-        }
-        if (stage.querySelector('#miniAns').value.trim() === String(target)) {
-          task.completed = true;
-          const assignedTasks = TASKS.filter((t) => userHasTask(t));
-          const allDone = assignedTasks.length > 0 && assignedTasks.every((t) => t.completed);
-          if (allDone && state.delusion > 0) {
-            state.delusion = Math.max(0, state.delusion - 2);
-          } else if (state.delusion > 0 && state.delusion < 4) {
-            state.delusion -= 1;
-          }
-          box.classList.add('hidden');
-          toast(allDone ? 'All assigned tasks complete! Delusion dropped by 2.' : `Completed ${task.title}!`);
-          const mySeatObj = state.seats[state.mySeat - 1];
-          if (mySeatObj) {
-            mySeatObj.delusion = state.delusion;
-            mySeatObj.tasksCompleted = assignedTasks.filter((t) => t.completed).length;
-          }
-          pushRoomState();
-          renderRole();
-        } else {
-          toast(`Code must match ${target}`);
-        }
-      });
+      stage.querySelector('#miniCompleteBtn').addEventListener('click', () => completeAssignedTask(task));
     }
 
     document.getElementById('closeMinigameBtn')?.addEventListener('click', () => {
@@ -1670,7 +1657,11 @@
       }
       if (!task.completed) {
         task.completed = true;
+        const assignedTasks = TASKS.filter((t) => userHasTask(t));
+        const mySeatObj = state.seats[state.mySeat - 1];
+        if (mySeatObj) mySeatObj.tasksCompleted = assignedTasks.filter((t) => t.completed).length;
         toast(`Faked task: ${task.title}`);
+        pushRoomState();
         renderRole();
       }
     });
@@ -1711,9 +1702,7 @@
         s.delusion = 0;
         s.masonTargetMultiplier = 1;
         s.tasksCompleted = 0;
-        const slots = ALL_STATIONS.map((st) => st.slot);
-        const rotated = slots.map((_, rIdx) => slots[(rIdx + (state.round - 1) + idx) % slots.length]);
-        s.assignedSlots = rotated.slice(0, 5);
+        s.assignedSlots = buildRoundTaskSlots(state.round, idx + 1);
       });
       assignTasksForRound(state.round, state.mySeat);
       state.masonGuessesLeft = 2;
@@ -1745,7 +1734,7 @@
       document.getElementById('lobbyView').classList.add('hidden');
       document.getElementById('roleView').classList.remove('hidden');
       renderRole();
-      toast(`Round started — seats randomized! You are now Seat ${state.mySeat}.`);
+      toast(`Round started — 7 tasks assigned! You are now Seat ${state.mySeat}.`);
       if (MURDERER_ROLES.has(state.role)) {
         toast(getImposterPartnerText());
       }
