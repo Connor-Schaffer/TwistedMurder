@@ -45,7 +45,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Header */
     .topbar {
       position: sticky;
       top: 0;
@@ -191,7 +190,6 @@
       color: #cbd2e1;
     }
 
-    /* Enter Manor Card */
     .enter-wrap {
       min-height: calc(100vh - 60px);
       display: flex;
@@ -284,14 +282,12 @@
       margin-top: 6px;
     }
 
-    /* Main Container */
     .main-shell {
       max-width: 1080px;
       margin: 0 auto;
       padding: 24px 20px 64px;
     }
 
-    /* Lobby View */
     .lobby-box {
       background: var(--bg-1);
       border: 1px solid var(--line);
@@ -403,7 +399,6 @@
       border: 1px solid var(--gold-border);
     }
 
-    /* Active Round View */
     .round-layout {
       display: grid;
       grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr);
@@ -477,11 +472,38 @@
       color: var(--muted);
     }
 
+    .role-exp-box {
+      background: var(--bg-2);
+      border: 1px solid var(--gold-border);
+      border-radius: 9px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+
+    .role-exp-title {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-bottom: 8px;
+    }
+
+    .role-exp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px 14px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
     .status-box {
       background: var(--bg-2);
       border: 1px solid var(--line-soft);
       border-radius: 9px;
       padding: 14px 16px;
+      margin-top: 14px;
     }
 
     .status-top {
@@ -590,7 +612,6 @@
       margin-bottom: 10px;
     }
 
-    /* Right Column Timer & Table Status */
     .timer-card {
       background: var(--bg-1);
       border: 1px solid var(--line);
@@ -644,7 +665,14 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 12px;
+      margin-bottom: 6px;
+    }
+
+    .table-timing-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin: 0 0 12px;
     }
 
     .roster-row {
@@ -673,7 +701,6 @@
       letter-spacing: 0.06em;
     }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -692,7 +719,7 @@
 
     .modal-panel {
       width: 100%;
-      max-width: 720px;
+      max-width: 760px;
       max-height: 88vh;
       overflow-y: auto;
       background: var(--bg-1);
@@ -709,31 +736,24 @@
       margin-bottom: 16px;
     }
 
-    .infographic-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .info-tile {
+    .rules-section {
       background: var(--bg-2);
       border: 1px solid var(--line-soft);
       border-radius: 9px;
-      padding: 12px;
+      padding: 13px 15px;
+      margin-bottom: 11px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      line-height: 1.5;
     }
 
-    .info-tile-title {
+    .rules-section-title {
       font-size: 0.78rem;
       font-weight: 800;
       color: var(--gold-bright);
-      margin-bottom: 5px;
-    }
-
-    .info-tile-body {
-      font-size: 0.76rem;
-      color: #cbd5e1;
-      line-height: 1.45;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .hidden {
@@ -755,7 +775,6 @@
     </div>
   </header>
 
-  <!-- SCREEN 1: ENTER THE MANOR -->
   <section id="enterScreen" class="enter-wrap">
     <div class="enter-card">
       <div class="eyebrow-pill">V1 CLASSIC MANOR</div>
@@ -779,9 +798,7 @@
     </div>
   </section>
 
-  <!-- SCREEN 2: LOBBY & ACTIVE ROUND -->
   <main id="gameShell" class="main-shell hidden">
-    <!-- MANOR LOBBY & SEAT SELECTION -->
     <section id="lobbySection" class="lobby-box">
       <div class="lobby-top">
         <div>
@@ -797,7 +814,6 @@
       <div id="seatGrid" class="seat-grid"></div>
     </section>
 
-    <!-- ACTIVE ROUND VIEW -->
     <section id="roundSection" class="round-layout hidden">
       <div>
         <div class="panel">
@@ -809,7 +825,17 @@
           <h2 id="roleTitleText" class="role-heading">REVENANT</h2>
           <p id="roleDescText" class="role-sub">Town role. Physically scan each station QR code to unlock and complete your 7 tasks.</p>
 
-          <div class="status-box" style="margin-top: 16px;">
+          <div class="role-exp-box">
+            <div class="role-exp-title">ROLE EXPLANATION</div>
+            <div class="role-exp-grid">
+              <div><strong>Alignment:</strong> <span id="expAlignment">Town — aligned with the manor crew.</span></div>
+              <div><strong>Goal:</strong> <span id="expGoal">Complete tasks, deduce threats, and survive the 7:00 round.</span></div>
+              <div><strong>Ability:</strong> <span id="expAbility">Scan/complete station QR tasks and send up to 20-word whispers.</span></div>
+              <div><strong>Teammate Interaction:</strong> <span id="expTeammates">Work with Town without exposing key roles early; Murder teammates (Mason / Grave Robber / Witch) coordinate without blowing cover.</span></div>
+            </div>
+          </div>
+
+          <div class="status-box">
             <div class="status-top">
               <div>
                 <div class="status-kicker">AUTOMATIC STATUS • READ ONLY</div>
@@ -864,53 +890,53 @@
 
         <div class="table-card">
           <div class="table-heading">TABLE STATUS</div>
+          <p class="table-timing-note">For crew: Table Status only updates at the specified time in the round cycle rather than updating live every second.</p>
           <div id="tableStatusList"></div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- FULL RULES INFOGRAPHIC MODAL -->
   <div id="rulesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
     <div class="modal-panel">
       <div class="modal-head">
         <div>
-          <div class="eyebrow-pill" style="margin-bottom: 4px;">MANOR FIELD GUIDE</div>
-          <h3 id="rulesModalTitle" style="margin: 0; font-size: 1.15rem; font-weight: 800;">Full Rules Infographic — V1 Classic Manor</h3>
+          <div class="eyebrow-pill" style="margin-bottom: 4px;">COMPLETE BEGINNER'S GUIDE</div>
+          <h3 id="rulesModalTitle" style="margin: 0; font-size: 1.15rem; font-weight: 800;">Full Rules — Murder Mystery V1 Classic Manor</h3>
         </div>
         <button id="closeRulesModalBtn" type="button">Close</button>
       </div>
 
-      <div class="infographic-grid">
-        <div class="info-tile">
-          <div class="info-tile-title">1. Lobby & 6 Seats</div>
-          <div class="info-tile-body">Enter a room code and claim Seat 1–6. All connected players see seat claims and round start in real time.</div>
-        </div>
-        <div class="info-tile">
-          <div class="info-tile-title">2. Round Roles</div>
-          <div class="info-tile-body">Deals 2 Murderers (Grave Robber / Witch), Investigator, Rival, plus 2 random roles from Revenant, Ward, and Amnesiac.</div>
-        </div>
-        <div class="info-tile">
-          <div class="info-tile-title">3. 7:00 Manor Clock</div>
-          <div class="info-tile-body">Counts down from 07:00. Opening prep window eases players into the round before full hunt pressure ramps up.</div>
-        </div>
-        <div class="info-tile">
-          <div class="info-tile-title">4. 7 QR-Gated Tasks</div>
-          <div class="info-tile-body">Complete all 7 manor station tasks (Library Cipher, Pendulum Pulse, Altar Runes, Ledger Pairs, Cellar Conduit, Signal Frequency, Hearth Weights).</div>
-        </div>
-        <div class="info-tile">
-          <div class="info-tile-title">5. Delusion Meter</div>
-          <div class="info-tile-body">Tracks mind clarity from Level 0 (Clear) up to Level 4 (Overdrive).</div>
-        </div>
-        <div class="info-tile">
-          <div class="info-tile-title">6. Spectral Whispers</div>
-          <div class="info-tile-body">Revenant can broadcast short spectral messages capped at 20 words to the room.</div>
-        </div>
+      <div class="rules-section">
+        <div class="rules-section-title">1. How a Round Starts & Seats Work</div>
+        Enter a display name and a shared room code (or hit <strong>Randomize</strong>) so everyone joins the same room. In the lobby, claim one of the 6 seats (<strong>Seat 1–6</strong>). When the group is ready, press <strong>Start Round</strong> to deal roles and start the <strong>07:00</strong> timer.
+      </div>
+
+      <div class="rules-section">
+        <div class="rules-section-title">2. Role Explanation (Alignment, Goal, Ability & Teammate Interaction)</div>
+        <strong>Alignment:</strong> Whether you are on <strong>Town</strong> (crew), <strong>Murder</strong>, or affected by a round modifier. Always check your role pill first.<br/>
+        <strong>Goal:</strong> Town aims to complete tasks, read the room, and survive the round; Murder aims to eliminate opposing players and outlast Town.<br/>
+        <strong>Ability:</strong> Your specific round action—such as completing the 7 station QR tasks, investigating, guarding/warding, hexing/eliminating, or sending whispers.<br/>
+        <strong>Teammate Interaction:</strong> Murder teammates (such as <strong>Mason</strong>, <strong>Grave Robber</strong>, and <strong>Witch</strong>) share a side and coordinate without exposing one another, while Town roles (<strong>Investigator</strong>, <strong>Rival</strong>, <strong>Ward</strong>, <strong>Revenant</strong>, <strong>Amnesiac</strong>) cooperate without giving away sensitive info too early.
+      </div>
+
+      <div class="rules-section">
+        <div class="rules-section-title">3. Roles & Modifiers</div>
+        Each round deals 2 Murderers (<strong>Grave Robber</strong> / <strong>Witch</strong>), <strong>Investigator</strong>, <strong>Rival</strong>, plus 2 random roles drawn from <strong>Revenant</strong>, <strong>Ward</strong>, and <strong>Amnesiac</strong> (with <strong>Mason</strong> in role interactions). Modifiers like <strong>Executioner</strong> and <strong>Trickster</strong> add extra round twists.
+      </div>
+
+      <div class="rules-section">
+        <div class="rules-section-title">4. 7 QR-Gated Tasks, Delusion & Whispers</div>
+        Complete the 7 manor station tasks (<em>Unlock Library Cipher</em>, <em>Calibrate Pendulum Pulse</em>, <em>Echo Altar Runes</em>, <em>Match Ledger Pairs</em>, <em>Route Cellar Conduit</em>, <em>Tune Signal Frequency</em>, and <em>Balance Hearth Weights</em>) by scanning or entering each station code. Watch <strong>Delusion Level</strong> (from <strong>Level 0 — Clear</strong> up to <strong>Level 4 — Overdrive</strong>), and use <strong>Spectral Whispers</strong> (capped at <strong>20 words</strong>).
+      </div>
+
+      <div class="rules-section" style="margin-bottom: 0;">
+        <div class="rules-section-title">5. Timer & Table Status Timing for Crew</div>
+        The round counts down from <strong>07:00</strong> through prep and active play. For crew, <strong>Table Status</strong> (<code>ALIVE</code> / <code>DEAD</code>) only updates at the specified time in the round cycle rather than updating continuously live.
       </div>
     </div>
   </div>
 
-  <!-- QR SCAN / STATION MODAL -->
   <div id="qrModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
     <div class="modal-panel" style="max-width: 480px;">
       <div class="modal-head">
@@ -955,13 +981,62 @@
     ];
 
     const ROLE_META = {
-      "Revenant": { faction: "TOWN", desc: "Town role. Physically scan each station QR code to unlock and complete your 7 tasks." },
-      "Grave Robber": { faction: "MURDER", desc: "Murder role. Blend with the manor and eliminate targets once the hunt opens." },
-      "Witch": { faction: "MURDER", desc: "Murder role. Hex and hunt targets across the manor." },
-      "Investigator": { faction: "TOWN", desc: "Town role. Gather clues and deduce who threatens the manor." },
-      "Rival": { faction: "TOWN", desc: "Town role. Watch your rival closely while completing manor tasks." },
-      "Ward": { faction: "TOWN", desc: "Town role. Guard against eliminations and protect key players." },
-      "Amnesiac": { faction: "TOWN", desc: "Town role. Adapt as roles fall throughout the round." }
+      "Revenant": {
+        faction: "TOWN",
+        desc: "Town role. Physically scan each station QR code to unlock and complete your 7 tasks.",
+        alignment: "Town — aligned with the manor crew.",
+        goal: "Complete station tasks, help Town deduce threats, and survive the 7:00 round.",
+        ability: "Complete the 7 QR-gated station tasks and send spectral whispers (up to 20 words).",
+        teammates: "Coordinate with Town roles without giving away key roles early; watch out for Murder teammates (Mason / Grave Robber / Witch)."
+      },
+      "Grave Robber": {
+        faction: "MURDER",
+        desc: "Murder role. Blend with the manor and eliminate targets once active hunting opens.",
+        alignment: "Murder — aligned against the Town crew.",
+        goal: "Eliminate opposing players and outlast Town before the round ends.",
+        ability: "Target and eliminate opposing players during active hunt phases.",
+        teammates: "Work with Murder teammates (such as Mason and Witch) without blowing cover or drawing early suspicion."
+      },
+      "Witch": {
+        faction: "MURDER",
+        desc: "Murder role. Hex and hunt targets across the manor.",
+        alignment: "Murder — aligned against the Town crew.",
+        goal: "Eliminate opposing players and disrupt Town's survival.",
+        ability: "Apply hexes and pressure targets across the round.",
+        teammates: "Coordinate quietly with Murder teammates (such as Mason and Grave Robber) so you don't expose each other."
+      },
+      "Investigator": {
+        faction: "TOWN",
+        desc: "Town role. Gather clues and deduce who threatens the manor.",
+        alignment: "Town — aligned with the manor crew.",
+        goal: "Uncover threats, complete tasks, and help Town survive.",
+        ability: "Investigate and gather role/clue information during the round.",
+        teammates: "Share findings carefully with trusted Town players so Murderers (Mason / Grave Robber / Witch) cannot snipe you."
+      },
+      "Rival": {
+        faction: "TOWN",
+        desc: "Town role. Watch your rival closely while completing manor tasks.",
+        alignment: "Town — aligned with the manor crew.",
+        goal: "Track your rival dynamic, complete tasks, and survive the round.",
+        ability: "Monitor rival movement/outcomes and complete manor station tasks.",
+        teammates: "Support Town goals while keeping tabs on your rival without tipping off Murder teammates."
+      },
+      "Ward": {
+        faction: "TOWN",
+        desc: "Town role. Guard against eliminations and protect key players.",
+        alignment: "Town — aligned with the manor crew.",
+        goal: "Protect key players, complete tasks, and survive the 7:00 round.",
+        ability: "Apply defensive ward protection to guard a target.",
+        teammates: "Protect high-value Town allies without broadcasting your protection to Murder teammates."
+      },
+      "Amnesiac": {
+        faction: "TOWN",
+        desc: "Town role. Adapt as roles fall throughout the round.",
+        alignment: "Town — aligned with the manor crew.",
+        goal: "Adapt to round events, complete tasks, and survive.",
+        ability: "Adapt as roles shift across the round.",
+        teammates: "Align with Town's survival plan while staying alert to Murder teammates."
+      }
     };
 
     let clientId = sessionStorage.getItem("mm_client_id");
@@ -979,7 +1054,7 @@
     function makeEmptyRoom(code) {
       return {
         code,
-        phase: "lobby", // "lobby" | "round"
+        phase: "lobby",
         roundNum: 1,
         startedAt: null,
         durationMs: ROUND_MS,
@@ -1117,7 +1192,6 @@
         return;
       }
 
-      // Release any previous seat held by this client in the room
       next.seats.forEach((s, idx) => {
         if (idx !== index && s.ownerId === clientId) {
           s.ownerId = null;
@@ -1290,10 +1364,7 @@
     function renderRoundView() {
       const me = state.seats.find((s) => s.ownerId === clientId) || state.seats[0];
       const roleName = me?.role || "Revenant";
-      const meta = ROLE_META[roleName] || {
-        faction: "TOWN",
-        desc: "Town role. Physically scan each station QR code to unlock and complete your 7 tasks."
-      };
+      const meta = ROLE_META[roleName] || ROLE_META["Revenant"];
 
       const factionEl = document.getElementById("roleTeamPill");
       factionEl.textContent = meta.faction;
@@ -1306,6 +1377,11 @@
 
       document.getElementById("roleTitleText").textContent = roleName.toUpperCase();
       document.getElementById("roleDescText").textContent = meta.desc;
+
+      document.getElementById("expAlignment").textContent = meta.alignment;
+      document.getElementById("expGoal").textContent = meta.goal;
+      document.getElementById("expAbility").textContent = meta.ability;
+      document.getElementById("expTeammates").textContent = meta.teammates;
 
       const delLvl = Number(state.delusionLevel || 0);
       const delHeading = document.getElementById("delusionHeading");
@@ -1397,7 +1473,6 @@
         .replaceAll('"', "&quot;");
     }
 
-    // Event wiring
     document.getElementById("randomizeCodeBtn").addEventListener("click", () => {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let out = "";
