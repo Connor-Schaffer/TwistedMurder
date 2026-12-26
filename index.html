@@ -131,7 +131,7 @@
         <!-- Room-Wide Next Round / Timer Reset Announcement Banner -->
         <div id="timerResetAnnouncementBanner" class="hidden glass-card rounded-2xl p-4 border border-amber-400/50 bg-amber-950/30 flex flex-wrap items-center justify-between gap-2">
           <div class="space-y-0.5">
-            <div class="text-[10px] uppercase tracking-widest font-bold text-amber-300">Next 7:00 Round Started · All Players Notified</div>
+            <div class="text-[10px] uppercase tracking-widest font-bold text-amber-300">Next 7:00 Round Started</div>
             <p id="timerResetAnnouncementText" class="text-xs sm:text-sm font-bold text-amber-100">The next 7:00 round has started at 07:00.</p>
           </div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">07:00</span>
@@ -217,16 +217,16 @@
           </p>
         </div>
 
-        <!-- Mason Guessing Ability Panel -->
+        <!-- Mason Guessing Ability Panel (5-Min Kill Period Only) -->
         <div id="masonGuessPanel" class="hidden glass-card rounded-2xl p-5 border border-red-400/40 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-[10px] uppercase tracking-widest font-bold text-red-300">Mason Ability · Up to 2 Guesses Per Game</span>
+              <span class="text-[10px] uppercase tracking-widest font-bold text-red-300">Mason Ability · 5-Min Kill Period Only · Up to 2 Guesses/Game</span>
               <h3 class="text-base font-bold text-white">Guess a Player's Role</h3>
             </div>
             <span id="masonGuessesLeftBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-500/20 text-red-200 border border-red-400/40">2 / 2 left</span>
           </div>
-          <p class="text-xs text-zinc-300">Select a living seat and guess their role across <strong>Investigator, Amnesiac, Rival, Ward, or Revenant</strong>. A correct guess marks them DEAD, while a wrong guess marks you DEAD—either outcome starts the next 7:00 round at 07:00.</p>
+          <p id="masonGuessWindowDesc" class="text-xs text-zinc-300">During the 5-minute kill period (05:00 and below), select a living seat and guess their role across <strong>Investigator, Amnesiac, Rival, Ward, or Revenant</strong>. A correct guess marks them DEAD, while a wrong guess marks you DEAD—either outcome starts the next 7:00 round at 07:00.</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <select id="masonTargetSeat" class="px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-xs text-white"></select>
             <select id="masonTargetRole" class="px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-xs text-white">
@@ -320,7 +320,7 @@
           </div>
           <div id="timerDisplay" class="timer-mono font-serif text-5xl font-extrabold text-center text-amber-200 py-2">07:00</div>
           <p id="timerResetStatusNote" class="text-[11px] text-center text-amber-200/85">When a player is killed, the next 7:00 round starts at 07:00 for everyone while roles stay the same (modifiers may change).</p>
-          <div class="border-t border-white/10 pt-3">
+          <div id="tableStatusCard" class="hidden border-t border-white/10 pt-3">
             <h4 class="text-[11px] uppercase tracking-widest font-bold text-zinc-400 mb-2">Table Status</h4>
             <div id="tableStatusList" class="space-y-1.5 text-xs"></div>
           </div>
@@ -348,18 +348,18 @@
           </div>
           <div class="rounded-xl bg-black/45 border border-amber-400/30 p-4 space-y-1">
             <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">2-Minute Rest Period</div>
-            <div class="font-bold text-white">07:00 Start &amp; Trickster Roll</div>
-            <p class="text-xs text-zinc-400">Each 7:00 round starts at 07:00. The first 2 minutes (07:00 to 05:01) are a rest period where Grave Robber's Mark DEAD ability is locked. Trickster can roll at 02:00.</p>
+            <div class="font-bold text-white">07:00 to 05:01</div>
+            <p class="text-xs text-zinc-400">Each 7:00 round starts at 07:00. During the first 2 minutes (07:00 to 05:01), Grave Robber's Mark DEAD and Mason's role guess are locked.</p>
           </div>
           <div class="rounded-xl bg-black/45 border border-red-400/30 p-4 space-y-1">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-red-300">Kill Starts Next 7:00 Round</div>
-            <div class="font-bold text-white">Roles Stay · Modifiers May Shift</div>
-            <p class="text-xs text-zinc-400">When a player is killed, it starts the next 7:00 round at 07:00—everyone keeps their dealt role and progress while modifiers (like Executioner or Trickster) can change.</p>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-red-300">5-Minute Kill Period</div>
+            <div class="font-bold text-white">05:00 to 00:00</div>
+            <p class="text-xs text-zinc-400">At 05:00, the 5-minute kill period opens: Mason role guesses unlock, and kills start the next 7:00 round at 07:00 while roles stay the same.</p>
           </div>
           <div class="rounded-xl bg-black/45 border border-fuchsia-400/30 p-4 space-y-1">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-fuchsia-300">Game End</div>
-            <div class="font-bold text-white">Overdrive &amp; Trickster Check</div>
-            <p class="text-xs text-zinc-400">Overdrive penalties apply when the game ends. If the Trickster was not voted out, they revert to their normal role.</p>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-fuchsia-300">Modifiers &amp; Trickster</div>
+            <div class="font-bold text-white">02:00 Roll &amp; Shift</div>
+            <p class="text-xs text-zinc-400">Executioner rotates once at 05:00, and Trickster can roll at 02:00 for 1 round.</p>
           </div>
         </div>
       </div>
@@ -378,7 +378,7 @@
                 <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-red-500/20 text-red-200 border border-red-400/40">Immune</span>
               </div>
               <h4 class="font-serif text-lg font-bold text-red-200">Grave Robber</h4>
-              <p class="text-xs text-zinc-300">Eliminates living players with <strong>Mark DEAD</strong> after the 2:00 rest period—starting the next 7:00 round at 07:00 for everyone.</p>
+              <p class="text-xs text-zinc-300">Eliminates living players with <strong>Mark DEAD</strong> during the 5-minute kill period (05:00 and below)—starting the next 7:00 round at 07:00 for everyone.</p>
             </div>
             <div>
               <div id="roleDetail-graverobber" class="hidden mb-3 rounded-lg bg-black/50 border border-red-400/30 p-3 text-[11px] text-zinc-300 space-y-1.5 leading-relaxed">
@@ -393,15 +393,15 @@
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-red-300">Murderer Team · Always In</span>
-                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-red-500/20 text-red-200 border border-red-400/40">2 Guesses</span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-red-500/20 text-red-200 border border-red-400/40">5-Min Kill</span>
               </div>
               <h4 class="font-serif text-lg font-bold text-red-200">Mason</h4>
-              <p class="text-xs text-zinc-300">Paired with Grave Robber. Gets <strong>2 role guesses</strong> per game: right kills them, <strong>wrong kills you</strong>—either outcome starts the next 7:00 round.</p>
+              <p class="text-xs text-zinc-300">Paired with Grave Robber. Limited to the <strong>5-minute kill period</strong> (05:00 and below) with <strong>2 role guesses</strong> per game: right kills them, <strong>wrong kills you</strong>—either outcome starts the next 7:00 round.</p>
             </div>
             <div>
               <div id="roleDetail-mason" class="hidden mb-3 rounded-lg bg-black/50 border border-red-400/30 p-3 text-[11px] text-zinc-300 space-y-1.5 leading-relaxed">
                 <p><strong class="text-red-300">Alignment &amp; Win Condition:</strong> Murderer team (paired with Grave Robber).</p>
-                <p><strong class="text-red-300">Ability &amp; Limits:</strong> Up to <strong>2 role guesses per game</strong> across <em>Investigator, Amnesiac, Rival, Ward, or Revenant</em>.</p>
+                <p><strong class="text-red-300">Ability &amp; Limits:</strong> Usable during the 5-minute kill period (05:00 and below), up to <strong>2 role guesses per game</strong> across <em>Investigator, Amnesiac, Rival, Ward, or Revenant</em>.</p>
               </div>
               <button type="button" data-role-toggle="roleDetail-mason" aria-expanded="false" class="role-see-more-btn w-full py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-red-200 text-xs font-bold transition">See More</button>
             </div>
@@ -468,12 +468,12 @@
                 <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-blue-500/20 text-blue-200 border border-blue-400/40">Whisper</span>
               </div>
               <h4 class="font-serif text-lg font-bold text-blue-200">Revenant</h4>
-              <p class="text-xs text-zinc-300">Sends private or broadcast <strong>Spectral Whispers</strong> (up to 20 words). Higher delusion drops words for Town listeners.</p>
+              <p class="text-xs text-zinc-300">Sends private or broadcast <strong>Spectral Whispers</strong> (up to 20 words) and views <strong>Table Status</strong>. Higher delusion drops words for Town listeners.</p>
             </div>
             <div>
               <div id="roleDetail-revenant" class="hidden mb-3 rounded-lg bg-black/50 border border-blue-400/30 p-3 text-[11px] text-zinc-300 space-y-1.5 leading-relaxed">
                 <p><strong class="text-blue-300">Alignment &amp; Win Condition:</strong> Town team (2 of 3 random pool).</p>
-                <p><strong class="text-blue-300">Ability &amp; Limits:</strong> Send private whispers to a chosen player or broadcast whispers capped at 20 words.</p>
+                <p><strong class="text-blue-300">Ability &amp; Limits:</strong> Send private whispers to a chosen player or broadcast whispers capped at 20 words, and view Table Status.</p>
               </div>
               <button type="button" data-role-toggle="roleDetail-revenant" aria-expanded="false" class="role-see-more-btn w-full py-2 rounded-lg bg-blue-500/20 hover:bg-blue-500/30 border border-blue-400/40 text-blue-200 text-xs font-bold transition">See More</button>
             </div>
@@ -557,6 +557,7 @@
 
     const TASKS_PER_ROUND = 7;
     const ROUND_TIMER_SECONDS = 420;
+    const KILL_WINDOW_MAX_SECONDS = 300;
 
     let db = null;
     let auth = null;
@@ -617,6 +618,15 @@
         [copy[i], copy[j]] = [copy[j], copy[i]];
       }
       return copy;
+    }
+
+    function generateRandomCipherCode(length = 4) {
+      const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const code = [];
+      for (let i = 0; i < length; i++) {
+        code.push(letters.charAt(Math.floor(Math.random() * letters.length)));
+      }
+      return code;
     }
 
     function dealSixSeatRoles() {
@@ -760,7 +770,11 @@
     let lastScannedAt = 0;
 
     function isGraveRobberRestPeriod() {
-      return state.seconds > 300;
+      return state.seconds > KILL_WINDOW_MAX_SECONDS;
+    }
+
+    function isMasonKillPeriod() {
+      return state.seconds <= KILL_WINDOW_MAX_SECONDS;
     }
 
     function formatClock(totalSeconds) {
@@ -782,7 +796,7 @@
       }
     }
 
-    function startNextSevenMinRoundAfterKill(reasonText, announceToast = true) {
+    function startNextSevenMinRoundAfterKill() {
       state.round = (Number(state.round) || 1) + 1;
       state.seconds = ROUND_TIMER_SECONDS;
       state.execRotatedAtFiveMin = false;
@@ -790,14 +804,11 @@
       if (!state.tricksterWon) {
         state.tricksterSeatNum = null;
       }
-      state.lastResetMessage = `${reasonText} Next 7:00 round (Round ${state.round}) started at 07:00 — roles remain locked (modifiers may change).`;
+      state.lastResetMessage = '';
       state.lastResetEventId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       lastAnnouncedResetId = state.lastResetEventId;
       renderTimerResetAnnouncement();
       updateTimerAndPhaseUI();
-      if (announceToast) {
-        toast(state.lastResetMessage);
-      }
     }
 
     function updateTimerAndPhaseUI() {
@@ -817,7 +828,7 @@
           phaseBadge.textContent = 'Rest Period (First 2:00)';
           phaseBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
         } else {
-          phaseBadge.textContent = 'Hunt Period';
+          phaseBadge.textContent = '5-Min Kill Period';
           phaseBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/20 text-red-300';
         }
       }
@@ -835,10 +846,26 @@
           abilityBadge.textContent = restLocked ? 'Locked (Rest)' : 'Ready';
         }
         if (abilityDesc) {
-          const untilKill = Math.max(0, state.seconds - 300);
+          const untilKill = Math.max(0, state.seconds - KILL_WINDOW_MAX_SECONDS);
           abilityDesc.textContent = restLocked
             ? `Disabled during the first 2:00 rest period. Mark DEAD unlocks at 05:00 (${formatClock(untilKill)} remaining in rest period).`
             : 'Pick a living player and click "Mark DEAD" once eliminated to start the next 7:00 round at 07:00 while keeping roles.';
+        }
+      }
+
+      if (state.role === 'Mason') {
+        const killOpen = isMasonKillPeriod();
+        const guessBtn = document.getElementById('masonSubmitGuessBtn');
+        const descEl = document.getElementById('masonGuessWindowDesc');
+        const targets = state.seats.filter((s) => s.num !== state.mySeat && !s.dead);
+        if (guessBtn) {
+          guessBtn.disabled = !killOpen || state.masonGuessesLeft <= 0 || targets.length === 0;
+        }
+        if (descEl) {
+          const untilKill = Math.max(0, state.seconds - KILL_WINDOW_MAX_SECONDS);
+          descEl.textContent = killOpen
+            ? '5-minute kill period active (05:00 and below): select a living seat and guess their role across Investigator, Amnesiac, Rival, Ward, or Revenant. Right marks them DEAD; wrong marks you DEAD and starts the next 7:00 round.'
+            : `Locked during the 2-minute rest period. Mason role guesses open when the 5-minute kill period begins at 05:00 (${formatClock(untilKill)} left in rest).`;
         }
       }
     }
@@ -1010,13 +1037,26 @@
       return assigned;
     }
 
-    function applySnapshotData(data) {
+    function applySnapshotData(data, options = {}) {
       if (!data) return;
-      state.started = Boolean(data.started);
-      state.gameId = Number(data.gameId) || 1;
-      state.round = Number(data.round) || 1;
-      state.lastResetEventId = data.lastResetEventId || null;
-      state.lastResetMessage = String(data.lastResetMessage || '');
+      const preserveActiveGame = Boolean(options.preserveActiveGame);
+      const incomingStarted = Boolean(data.started);
+      const incomingGameId = Number(data.gameId) || 1;
+      const incomingRound = Number(data.round) || 1;
+      const incomingResetId = data.lastResetEventId || null;
+
+      if (preserveActiveGame && state.started && !incomingStarted && incomingGameId <= (state.gameId || 1)) {
+        state.started = true;
+      } else {
+        state.started = incomingStarted;
+      }
+
+      state.gameId = incomingGameId;
+      state.round = Math.max(state.started ? state.round : 1, incomingRound);
+      state.lastResetEventId = incomingResetId || state.lastResetEventId;
+      if (typeof data.lastResetMessage === 'string') {
+        state.lastResetMessage = data.lastResetMessage;
+      }
       state.executionerIndex = Number(data.executionerIndex) || 0;
       state.execRotatedAtFiveMin = Boolean(data.execRotatedAtFiveMin);
       state.wardProtectedSeat = data.wardProtectedSeat ?? null;
@@ -1026,7 +1066,10 @@
       state.whispers = normalizeWhisperList(data.whispers);
 
       if (typeof data.seconds === 'number') {
-        state.seconds = data.seconds;
+        const isNewRoundOrReset = incomingRound > state.round || (incomingResetId && incomingResetId !== lastAnnouncedResetId);
+        if (!state.started || isNewRoundOrReset || data.seconds <= state.seconds) {
+          state.seconds = data.seconds;
+        }
       }
 
       if (Array.isArray(data.seats) && data.seats.length === 6) {
@@ -1055,18 +1098,15 @@
       roomUnsubscribe = onSnapshot(
         getRoomDocRef(code),
         (snapshot) => {
-          if (!snapshot.exists()) return;
+          if (!state.inRoom || !snapshot.exists()) return;
           const data = snapshot.data();
           isRemoteUpdate = true;
           try {
             const wasStarted = state.started;
-            applySnapshotData(data);
+            applySnapshotData(data, { preserveActiveGame: wasStarted });
 
             if (state.started && state.lastResetEventId && state.lastResetEventId !== lastAnnouncedResetId) {
               lastAnnouncedResetId = state.lastResetEventId;
-              if (state.lastResetMessage) {
-                toast(state.lastResetMessage);
-              }
             }
 
             const mineByUid = currentUser
@@ -1138,13 +1178,13 @@
     function startLocalTimerTick() {
       stopRoundTimer();
       roundTimerId = setInterval(() => {
-        if (!state.started) return;
+        if (!state.started || !state.inRoom) return;
         const prevSeconds = state.seconds;
         if (state.seconds > 0) state.seconds -= 1;
 
         let shouldSync = false;
 
-        if (!state.execRotatedAtFiveMin && prevSeconds > 300 && state.seconds <= 300) {
+        if (!state.execRotatedAtFiveMin && prevSeconds > KILL_WINDOW_MAX_SECONDS && state.seconds <= KILL_WINDOW_MAX_SECONDS) {
           const wasMyTurn = Boolean(!MURDERER_ROLES.has(state.role) && state.seats[state.mySeat - 1]?.isExecutioner);
           rotateExecutionerOnce();
           shouldSync = true;
@@ -1155,8 +1195,12 @@
           renderRole();
         }
 
-        if (prevSeconds > 300 && state.seconds <= 300 && state.role === 'Grave Robber') {
-          toast('Rest period ended (05:00) — Mark DEAD is now unlocked!');
+        if (prevSeconds > KILL_WINDOW_MAX_SECONDS && state.seconds <= KILL_WINDOW_MAX_SECONDS) {
+          if (state.role === 'Grave Robber') {
+            toast('5-minute kill period began (05:00) — Mark DEAD is now unlocked!');
+          } else if (state.role === 'Mason') {
+            toast('5-minute kill period began (05:00) — Mason role guesses are now unlocked!');
+          }
         }
 
         if (state.seconds === 120 && !state.tricksterRolledForPeriod) {
@@ -1299,19 +1343,33 @@
       }
     }
 
-    function openEntryScreen() {
+    function returnToMainScreenWithoutDisruptingGame(notice = 'Returned to main screen.') {
       stopCamera();
       stopRoundTimer();
       detachRoomListener();
+
       state.inRoom = false;
       state.started = false;
-      document.getElementById('entryNameInput').value = state.myName || '';
-      document.getElementById('entryRoomInput').value = state.roomCode || generateRoomCode();
-      document.getElementById('entryView').classList.remove('hidden');
-      document.getElementById('lobbyView').classList.add('hidden');
-      document.getElementById('roleView').classList.add('hidden');
+
+      const mySeatObj = state.seats.find((s) => s.num === state.mySeat);
+      if (mySeatObj) {
+        mySeatObj.dead = false;
+      }
+
       document.getElementById('deathScreenView')?.classList.add('hidden');
+      document.getElementById('lobbyView')?.classList.add('hidden');
+      document.getElementById('roleView')?.classList.add('hidden');
+      document.getElementById('rulesView')?.classList.add('hidden');
+      document.getElementById('entryNameInput').value = state.myName || '';
+      document.getElementById('entryRoomInput').value = generateRoomCode();
+      document.getElementById('entryView')?.classList.remove('hidden');
+
       syncRoomHeader();
+      if (notice) toast(notice);
+    }
+
+    function openEntryScreen() {
+      returnToMainScreenWithoutDisruptingGame('');
     }
 
     async function enterRoom(code, name) {
@@ -1355,7 +1413,14 @@
       renderSeats();
       attachRoomListener(cleanCode);
       await pushRoomState();
-      toast(`Game waiting to start in ${cleanCode} — Seat ${assignedSeat} assigned.`);
+      if (state.started) {
+        document.getElementById('lobbyView').classList.add('hidden');
+        document.getElementById('roleView').classList.remove('hidden');
+        renderRole();
+        startLocalTimerTick();
+      } else {
+        toast(`Game waiting to start in ${cleanCode} — Seat ${assignedSeat} assigned.`);
+      }
     }
 
     function toast(msg) {
@@ -1500,13 +1565,14 @@
       masonPanel.classList.toggle('hidden', !isMason || isOverdrive);
       if (isMason) {
         const left = state.masonGuessesLeft;
-        document.getElementById('masonGuessesLeftBadge').textContent = `${left} / 2 left`;
+        const killOpen = isMasonKillPeriod();
+        document.getElementById('masonGuessesLeftBadge').textContent = killOpen ? `${left} / 2 left · Kill Window` : `${left} / 2 left · Locked`;
         const seatSel = document.getElementById('masonTargetSeat');
         const targets = state.seats.filter((s) => s.num !== state.mySeat && !s.dead);
         seatSel.innerHTML = targets.length
           ? targets.map((s) => `<option value="${s.num}">Seat ${s.num} · ${s.name || 'Player ' + s.num}</option>`).join('')
           : '<option value="">No living targets</option>';
-        document.getElementById('masonSubmitGuessBtn').disabled = left <= 0 || targets.length === 0;
+        document.getElementById('masonSubmitGuessBtn').disabled = !killOpen || left <= 0 || targets.length === 0;
       }
 
       const abilityPanel = document.getElementById('roleAbilityPanel');
@@ -1520,7 +1586,7 @@
 
         if (state.role === 'Grave Robber') {
           const restLocked = isGraveRobberRestPeriod();
-          const untilKill = Math.max(0, state.seconds - 300);
+          const untilKill = Math.max(0, state.seconds - KILL_WINDOW_MAX_SECONDS);
           document.getElementById('roleAbilityTag').textContent = 'Grave Robber Kill Action · Locked First 2:00 (Rest Period)';
           document.getElementById('roleAbilityTitle').textContent = 'Mark a Living Player DEAD';
           document.getElementById('roleAbilityBadge').textContent = restLocked ? 'Locked (Rest)' : 'Ready';
@@ -1541,9 +1607,8 @@
             const target = state.seats.find((s) => s.num === targetNum);
             if (!target || target.dead) return;
             target.dead = true;
-            const targetLabel = `Seat ${target.num} (${target.name || 'Player ' + target.num})`;
-            startNextSevenMinRoundAfterKill(`Grave Robber eliminated ${targetLabel}.`);
-            abilityFeedback.textContent = `Marked ${targetLabel} DEAD and started the next 7:00 round at 07:00.`;
+            startNextSevenMinRoundAfterKill();
+            abilityFeedback.textContent = 'Elimination recorded and next 7:00 round started at 07:00.';
             pushRoomState();
             renderRole();
           });
@@ -1611,22 +1676,16 @@
               const guessedRole = abilityControls.querySelector('#rivalGuessRoleSel').value;
               const mySeatObj = state.seats.find((s) => s.num === state.mySeat);
               state.roleAbilityUsed = true;
-              const killedSeat = rivalSeat.role === guessedRole ? rivalSeat : mySeatObj;
               if (rivalSeat.role === guessedRole) {
                 rivalSeat.dead = true;
                 abilityFeedback.className = 'text-xs font-bold text-emerald-400 min-h-[1rem]';
-                abilityFeedback.textContent = `Correct! Seat ${rivalSeat.num} (${rivalSeat.name || 'Player ' + rivalSeat.num}) is the ${guessedRole} and is now marked DEAD.`;
-                toast(`Correct guess! ${rivalSeat.name || 'Seat ' + rivalSeat.num} is DEAD.`);
+                abilityFeedback.textContent = 'Guess verified — target marked DEAD and next 7:00 round started.';
               } else {
                 if (mySeatObj) mySeatObj.dead = true;
                 abilityFeedback.className = 'text-xs font-semibold text-rose-400 min-h-[1rem]';
-                abilityFeedback.textContent = `Incorrect — Seat ${rivalSeat.num} (${rivalSeat.name || 'Player ' + rivalSeat.num}) is not the ${guessedRole}. You are now marked DEAD.`;
-                toast('Incorrect rival guess — you are DEAD.');
+                abilityFeedback.textContent = 'Guess missed — you are now marked DEAD and next 7:00 round started.';
               }
-              if (killedSeat) {
-                const killedLabel = `Seat ${killedSeat.num} (${killedSeat.name || 'Player ' + killedSeat.num})`;
-                startNextSevenMinRoundAfterKill(`Rival outcome eliminated ${killedLabel}.`);
-              }
+              startNextSevenMinRoundAfterKill();
               pushRoomState();
               renderRole();
             });
@@ -1692,14 +1751,19 @@
         list.appendChild(row);
       });
 
-      document.getElementById('tableStatusList').innerHTML = isOverdrive
-        ? '<div class="rounded-lg bg-fuchsia-950/35 border border-fuchsia-400/30 px-3 py-2 text-fuchsia-200 text-xs">Table death info is hidden during Overdrive (Level 4).</div>'
-        : state.seats.map(s => `
-            <div class="flex justify-between px-2.5 py-1.5 rounded-lg bg-black/30 border border-white/5">
-              <span>Seat ${s.num} · ${s.name || 'Open'}</span>
-              <span class="${s.dead ? 'text-red-400' : 'text-emerald-400'} font-bold">${s.dead ? 'DEAD' : 'ALIVE'}</span>
-            </div>
-          `).join('');
+      const tableStatusCard = document.getElementById('tableStatusCard');
+      const showTableStatus = isRevenant && !isOverdrive;
+      if (tableStatusCard) {
+        tableStatusCard.classList.toggle('hidden', !showTableStatus);
+      }
+      if (showTableStatus) {
+        document.getElementById('tableStatusList').innerHTML = state.seats.map(s => `
+          <div class="flex justify-between px-2.5 py-1.5 rounded-lg bg-black/30 border border-white/5">
+            <span>Seat ${s.num} · ${s.name || 'Open'}</span>
+            <span class="${s.dead ? 'text-red-400' : 'text-emerald-400'} font-bold">${s.dead ? 'DEAD' : 'ALIVE'}</span>
+          </div>
+        `).join('');
+      }
 
       updateTimerAndPhaseUI();
       syncDeathScreen();
@@ -1715,7 +1779,7 @@
 
       document.getElementById('deathSeatNum').textContent = String(state.mySeat);
       document.getElementById('deathRoleSummary').textContent =
-        `${mySeatObj.name || state.myName} (${state.role}) has been eliminated. Watch Round ${state.round}'s 7:00 timer and spectral whispers as rounds advance.`;
+        `Seat ${state.mySeat} is no longer active. Watch Round ${state.round}'s 7:00 timer and spectral whispers as rounds advance.`;
       updateTimerAndPhaseUI();
       renderWhispers();
     }
@@ -1760,35 +1824,74 @@
       };
 
       if (task.minigame === 'cipher') {
-        const target = ['A', 'M', 'O', 'R'];
-        const chosen = [];
+        const codeLength = 4;
+        let target = generateRandomCipherCode(codeLength);
+        let chosen = [];
+
         const wrap = document.createElement('div');
-        wrap.className = 'space-y-2.5';
+        wrap.className = 'space-y-3';
+
+        const targetBox = document.createElement('div');
+        targetBox.className = 'rounded-lg bg-amber-950/35 border border-amber-400/35 px-3 py-2 text-xs text-amber-200 flex items-center justify-between gap-2';
+
         const readout = document.createElement('div');
-        readout.className = 'text-xs font-mono text-amber-200';
-        readout.textContent = 'Select 4 cipher letters: M - R - O - A';
+        readout.className = 'text-xs font-mono text-zinc-200';
+
         const grid = document.createElement('div');
         grid.className = 'flex flex-wrap gap-2';
-        ['M', 'R', 'O', 'A', 'X', 'Z'].forEach((ch) => {
+
+        const resetCipherAttempt = (message) => {
+          chosen = [];
+          grid.querySelectorAll('button').forEach((gb) => {
+            gb.disabled = false;
+          });
+          readout.textContent = message || `Entered: (none) · ${codeLength} letters needed`;
+        };
+
+        const regenerateCipherCode = () => {
+          target = generateRandomCipherCode(codeLength);
+          targetBox.innerHTML = `<span>Cipher Code: <strong class="font-mono tracking-widest text-amber-300">${target.join(' - ')}</strong></span><span class="text-[10px] uppercase tracking-wider text-amber-300/80">Random</span>`;
+          resetCipherAttempt(`Enter in order: ${target.join(' - ')}`);
+        };
+
+        const poolSet = new Set(target);
+        const decoyPool = 'ABCDEFGHJKLMNPQRSTUVWXYZ'.split('').filter((ch) => !poolSet.has(ch));
+        while (poolSet.size < 8 && decoyPool.length > 0) {
+          const idx = Math.floor(Math.random() * decoyPool.length);
+          poolSet.add(decoyPool.splice(idx, 1)[0]);
+        }
+        const choices = shuffleArray(Array.from(poolSet));
+
+        choices.forEach((ch) => {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-white/15 text-xs font-bold';
           b.textContent = ch;
           b.addEventListener('click', () => {
+            const nextIndex = chosen.length;
+            if (target[nextIndex] !== ch) {
+              toast('Wrong cipher letter — sequence reset.');
+              resetCipherAttempt(`Wrong letter (${ch}) — try again: ${target.join(' - ')}`);
+              return;
+            }
             chosen.push(ch);
             b.disabled = true;
-            readout.textContent = `Entered: ${chosen.join(' · ')}`;
-            if (chosen.join('') === target.join('')) {
+            readout.textContent = `Entered: ${chosen.join(' · ')} (${chosen.length}/${codeLength})`;
+            if (chosen.length === codeLength && chosen.join('') === target.join('')) {
               completeAssignedTask(task);
-            } else if (chosen.length >= 4) {
-              chosen.length = 0;
-              grid.querySelectorAll('button').forEach((gb) => { gb.disabled = false; });
-              readout.textContent = 'Sequence mismatch — try again (M · R · O · A).';
             }
           });
           grid.appendChild(b);
         });
-        wrap.append(readout, grid);
+
+        const regenBtn = document.createElement('button');
+        regenBtn.type = 'button';
+        regenBtn.className = 'px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-zinc-200';
+        regenBtn.textContent = 'New Random Code';
+        regenBtn.addEventListener('click', regenerateCipherCode);
+
+        regenerateCipherCode();
+        wrap.append(targetBox, readout, grid, regenBtn);
         stage.appendChild(wrap);
         return;
       }
@@ -2053,28 +2156,27 @@
       if (!targetSeat || targetSeat.dead) return;
 
       targetSeat.dead = true;
-      const targetLabel = `Seat ${targetSeat.num} (${targetSeat.name || 'Player ' + targetSeat.num})`;
       const fb = document.getElementById('executionerFeedback');
       if (!MURDERER_ROLES.has(targetSeat.role)) {
         mySeatObj.executionerLockedOut = true;
         mySeatObj.isExecutioner = false;
         if (fb) {
-          fb.textContent = `Executed ${targetLabel}. Because they were an Innocent, you lose Executioner eligibility for the rest of this game.`;
+          fb.textContent = 'Action completed. Because they were an Innocent, you lose Executioner eligibility for the rest of this game.';
         }
-        toast(`Executed ${targetLabel} — Executioner locked out this game.`);
-      } else {
-        if (fb) {
-          fb.textContent = `Executed ${targetLabel}.`;
-        }
-        toast(`Executed ${targetLabel}.`);
+      } else if (fb) {
+        fb.textContent = 'Action completed.';
       }
-      startNextSevenMinRoundAfterKill(`Executioner eliminated ${targetLabel}.`);
+      startNextSevenMinRoundAfterKill();
       pushRoomState();
       renderRole();
     });
 
     document.getElementById('masonSubmitGuessBtn').addEventListener('click', () => {
       if (state.role !== 'Mason' || state.masonGuessesLeft <= 0) return;
+      if (!isMasonKillPeriod()) {
+        toast('Mason role guesses are only allowed during the 5-minute kill period (05:00 and below).');
+        return;
+      }
       const targetNum = Number(document.getElementById('masonTargetSeat').value);
       const guessedRole = document.getElementById('masonTargetRole').value;
       const targetSeat = state.seats.find((s) => s.num === targetNum);
@@ -2082,19 +2184,17 @@
 
       state.masonGuessesLeft -= 1;
       const fb = document.getElementById('masonGuessFeedback');
-      const targetLabel = `Seat ${targetSeat.num} (${targetSeat.name || 'Player ' + targetSeat.num})`;
       if (targetSeat.role === guessedRole) {
         targetSeat.dead = true;
         fb.className = 'text-xs font-bold text-emerald-400 min-h-[1rem]';
-        fb.textContent = `Correct! ${targetLabel} was the ${guessedRole} and is now marked DEAD.`;
-        startNextSevenMinRoundAfterKill(`Mason killed ${targetLabel} (${guessedRole}).`);
+        fb.textContent = `Correct! Seat ${targetSeat.num} was the ${guessedRole}. Next 7:00 round started.`;
       } else {
         const masonSeat = state.seats.find((s) => s.num === state.mySeat);
         if (masonSeat) masonSeat.dead = true;
         fb.className = 'text-xs font-semibold text-rose-400 min-h-[1rem]';
-        fb.textContent = `Wrong guess for ${targetLabel}. You (Mason) are now marked DEAD. (${state.masonGuessesLeft} guess${state.masonGuessesLeft === 1 ? '' : 'es'} left)`;
-        startNextSevenMinRoundAfterKill(`Mason (${state.myName || 'Seat ' + state.mySeat}) died from a wrong guess.`);
+        fb.textContent = `Wrong guess for Seat ${targetSeat.num}. You are now marked DEAD. (${state.masonGuessesLeft} guess${state.masonGuessesLeft === 1 ? '' : 'es'} left)`;
       }
+      startNextSevenMinRoundAfterKill();
       pushRoomState();
       renderRole();
     });
@@ -2180,8 +2280,7 @@
     });
 
     document.getElementById('leaveRoomBtn').addEventListener('click', () => {
-      openEntryScreen();
-      toast('Left room.');
+      returnToMainScreenWithoutDisruptingGame('Returned to main screen.');
     });
 
     document.getElementById('whisperInput').addEventListener('input', (e) => {
@@ -2219,19 +2318,7 @@
     });
 
     document.getElementById('deathLeaveRoomBtn')?.addEventListener('click', () => {
-      stopCamera();
-      stopRoundTimer();
-      state.started = false;
-      const mySeatObj = state.seats.find((s) => s.num === state.mySeat);
-      if (mySeatObj) mySeatObj.dead = false;
-      document.getElementById('deathScreenView')?.classList.add('hidden');
-      document.getElementById('roleView').classList.add('hidden');
-      document.getElementById('entryView').classList.add('hidden');
-      document.getElementById('lobbyView').classList.remove('hidden');
-      syncRoomHeader();
-      renderSeats();
-      pushRoomState();
-      toast('Returned to main screen.');
+      returnToMainScreenWithoutDisruptingGame('Returned to main screen.');
     });
 
     function showActiveGameView() {
