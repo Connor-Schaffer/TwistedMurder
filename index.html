@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Murder Mystery — V1 Classic Manor</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
@@ -157,7 +158,7 @@
 
         <div id="overdriveLockoutNotice" class="hidden glass-card rounded-2xl p-4 border border-red-500/60 bg-red-950/35 text-xs text-red-200 space-y-1">
           <div class="font-bold uppercase tracking-wider text-red-300">Overdrive Active — Delusion Level 4</div>
-          <p>Your role, table death info, and role ability are hidden. Complete <strong>100% (7 / 7)</strong> of your tasks to drop your delusion by <strong>2</strong>, or your odds of being rolled for the Mason target are <strong>tripled</strong> at round end before reverting to Level 3.</p>
+          <p>Your role, table death info, and role ability are hidden. Complete <strong>100%</strong> of your assigned tasks to drop your delusion by <strong>2</strong>, or your odds of being rolled for the Mason target are <strong>tripled</strong> at round end before reverting to Level 3.</p>
         </div>
         <div id="tricksterModifierBanner" class="hidden glass-card rounded-2xl p-5 border border-amber-400/50 gold-glow space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -222,12 +223,12 @@
           <p id="roleAbilityFeedback" class="text-xs text-zinc-300 min-h-[1rem]"></p>
         </div>
 
-        <!-- 7 QR-Gated Tasks Panel -->
+        <!-- Assigned Tasks Panel -->
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-300">7 QR-Gated Tasks</span>
-              <h3 class="text-lg font-bold text-white">Completed: <span id="taskProgressLabel">0 / 7</span></h3>
+              <span class="text-[10px] uppercase tracking-widest font-bold text-emerald-300">Your Assigned Station Tasks</span>
+              <h3 class="text-lg font-bold text-white">Completed: <span id="taskProgressLabel">0 / 5</span></h3>
             </div>
             <button id="openCameraBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition">
               Scan Station QR
@@ -238,8 +239,9 @@
           </div>
           <div id="cameraWrap" class="hidden rounded-xl bg-zinc-950 border border-amber-400/30 p-3 space-y-2">
             <video id="cameraVideo" class="w-full max-h-56 rounded-lg bg-black object-cover" autoplay playsinline muted></video>
+            <canvas id="qrScanCanvas" class="hidden"></canvas>
             <div class="flex items-center justify-between text-[11px] text-zinc-400">
-              <span>Point camera at a physical station QR code…</span>
+              <span id="cameraScanStatus">Point camera at a physical station QR code…</span>
               <button id="closeCameraBtn" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold">Close Camera</button>
             </div>
           </div>
@@ -258,7 +260,10 @@
             </div>
           </div>
           <div id="minigameBox" class="hidden rounded-xl bg-black/45 border border-amber-400/30 p-4 space-y-3">
-            <div class="text-xs font-bold uppercase tracking-wider text-amber-300" id="miniTitle">Station Minigame</div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-300" id="miniTitle">Station Minigame</div>
+              <button id="closeMinigameBtn" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold text-zinc-200">Close</button>
+            </div>
             <div id="miniStage" class="space-y-2 text-sm text-zinc-200"></div>
           </div>
         </div>
@@ -287,7 +292,7 @@
         <div class="glass-card rounded-2xl p-5 sticky top-20 space-y-4">
           <div class="flex items-center justify-between">
             <span class="text-[11px] uppercase tracking-widest font-bold text-zinc-400">7:00 Round Timer</span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Running</span>
+            <span id="phaseBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Rest Period</span>
           </div>
           <div id="timerDisplay" class="timer-mono font-serif text-5xl font-extrabold text-center text-amber-200 py-2">07:00</div>
           <div class="border-t border-white/10 pt-3">
@@ -318,14 +323,14 @@
             <p class="text-xs text-zinc-400">Deals Grave Robber and Mason, plus Investigator, Rival, and 2 random roles from Revenant, Ward, and Amnesiac.</p>
           </div>
           <div class="rounded-xl bg-black/45 border border-amber-400/30 p-4 space-y-1">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Phase 1 · 2-Minute Period</div>
-            <div class="font-bold text-white">Prep &amp; Trickster Roll (First)</div>
-            <p class="text-xs text-zinc-400">Happens <strong>before</strong> the 5-minute kill period. A random living player has a <strong>1/3 chance</strong> to secretly become the <strong>Trickster</strong> for 1 round.</p>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Phase 1 · 2-Minute Rest Period</div>
+            <div class="font-bold text-white">Rest &amp; Trickster Roll (First)</div>
+            <p class="text-xs text-zinc-400">First 2 minutes (07:00 to 05:01) are a rest period where Grave Robber's Mark DEAD ability is locked. Trickster rolls at 02:00.</p>
           </div>
           <div class="rounded-xl bg-black/45 border border-red-400/30 p-4 space-y-1">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-red-300">Phase 2 · 5-Minute Period</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-red-300">Phase 2 · 5-Minute Kill Period</div>
             <div class="font-bold text-white">Active Hunting</div>
-            <p class="text-xs text-zinc-400">Murderers hunt and use <strong>Mark DEAD</strong> while Town scans station QR tasks to manage Delusion and gather clues.</p>
+            <p class="text-xs text-zinc-400">From 05:00 down, Grave Robber can use <strong>Mark DEAD</strong> while Town scans assigned station QR tasks to manage Delusion and gather clues.</p>
           </div>
           <div class="rounded-xl bg-black/45 border border-fuchsia-400/30 p-4 space-y-1">
             <div class="text-[10px] font-bold uppercase tracking-wider text-fuchsia-300">Round End</div>
@@ -351,13 +356,13 @@
                 <span class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-red-500/20 text-red-200 border border-red-400/40">Immune</span>
               </div>
               <h4 class="font-serif text-lg font-bold text-red-200">Grave Robber</h4>
-              <p class="text-xs text-zinc-300">Eliminates living players with <strong>Mark DEAD</strong> (resets the 7:00 timer) and may direct killed players where to hide.</p>
+              <p class="text-xs text-zinc-300">Eliminates living players with <strong>Mark DEAD</strong> after the 2:00 rest period (resets the 7:00 timer).</p>
             </div>
             <div>
               <div id="roleDetail-graverobber" class="hidden mb-3 rounded-lg bg-black/50 border border-red-400/30 p-3 text-[11px] text-zinc-300 space-y-1.5 leading-relaxed">
                 <p><strong class="text-red-300">Alignment &amp; Win Condition:</strong> Murderer team (paired with Mason). Win by eliminating Town until only 1 innocent remains alive before the timer runs out.</p>
                 <p><strong class="text-red-300">Passive Traits:</strong> Completely immune to Delusion (always reads Level 0). Has access to <strong>Fake Tasks</strong> to check off station slots without scanning physical QR codes.</p>
-                <p><strong class="text-red-300">Ability &amp; Limits:</strong> During the 5-minute kill period, select a living seat and click <strong>Mark DEAD</strong>. This updates the table, triggers the victim's Death Screen overlay, and resets the 7:00 timer.</p>
+                <p><strong class="text-red-300">Ability &amp; Limits:</strong> Disabled during the first 2:00 rest period (timer above 05:00). Once the clock reaches 05:00, select a living seat and click <strong>Mark DEAD</strong> to update the table and reset the 7:00 timer.</p>
               </div>
               <button type="button" data-role-toggle="roleDetail-graverobber" aria-expanded="false" class="role-see-more-btn w-full py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-red-200 text-xs font-bold transition">See More</button>
             </div>
@@ -526,6 +531,205 @@
     let isRemoteUpdate = false;
     let lastSyncedRound = 0;
 
+    const ALL_STATIONS = [
+      { slot: 1, code: 'STN-LIB-01-R1', title: 'Unlock Library Cipher' },
+      { slot: 2, code: 'STN-CLK-02-R1', title: 'Calibrate Pendulum Pulse' },
+      { slot: 3, code: 'STN-SHR-03-R1', title: 'Echo Altar Runes' },
+      { slot: 4, code: 'STN-STD-04-R1', title: 'Match Ledger Pairs' },
+      { slot: 5, code: 'STN-CLL-05-R1', title: 'Route Cellar Conduit' },
+      { slot: 6, code: 'STN-RAD-06-R1', title: 'Tune Signal Frequency' },
+      { slot: 7, code: 'STN-KTC-07-R1', title: 'Balance Hearth Weights' }
+    ];
+
+    const TASKS = ALL_STATIONS.map(t => ({ ...t, assigned: false, unlocked: false, completed: false }));
+
+    const DELUSION_LEVELS = {
+      0: { label: 'Level 0 — Clear', fill: '0%', tag: 'Empty', barClass: 'h-full transition-all duration-500 bg-transparent', textClass: 'text-emerald-300', desc: 'Your mind is clear. Readings are unaffected by delusion.' },
+      1: { label: 'Level 1 — Uneasy', fill: '25%', tag: '1/4 Full', barClass: 'h-full transition-all duration-500 bg-yellow-400', textClass: 'text-yellow-300', desc: 'Minor unease detected. Keep finishing tasks to prevent delusion from rising.' },
+      2: { label: 'Level 2 — Delusional', fill: '66.66%', tag: '2/3 Full', barClass: 'h-full transition-all duration-500 bg-orange-500', textClass: 'text-orange-300', desc: 'Heavy interference: Revenant whispers drop 3 out of every 10 words.' },
+      3: { label: 'Level 3 — Critical', fill: '100%', tag: 'Full', barClass: 'h-full transition-all duration-500 bg-red-600', textClass: 'text-red-400', desc: 'Severe delusion: signals and whispers are heavily fragmented until you recover.' },
+      4: { label: 'Level 4 — Overdrive', fill: '100%', tag: 'OVERDRIVE', barClass: 'h-full transition-all duration-500 bg-fuchsia-600 animate-pulse', textClass: 'text-fuchsia-300', desc: 'OVERDRIVE: Role, table death info, and ability are hidden. Finish 100% of your tasks to drop -2 delusion, or Mason target odds are tripled at round end (reverts to Level 3).' }
+    };
+
+    const MURDERER_ROLES = new Set(['Grave Robber', 'Mason']);
+    const DEFAULT_TOWN_ROLES = ['Investigator', 'Rival'];
+    const EXTRA_TOWN_POOL = ['Revenant', 'Ward', 'Amnesiac'];
+
+    function shuffleArray(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function dealSixSeatRoles() {
+      const killerRole = 'Grave Robber';
+      const twoExtraRoles = shuffleArray(EXTRA_TOWN_POOL).slice(0, 2);
+      const deck = [killerRole, 'Mason', ...DEFAULT_TOWN_ROLES, ...twoExtraRoles];
+      return shuffleArray(deck);
+    }
+
+    function randomizeSeatsManually() {
+      const occupiedPlayers = state.seats
+        .filter((s) => Boolean(s.name && s.name.trim()))
+        .map((s) => ({
+          name: s.name,
+          uid: s.uid || null
+        }));
+      const shuffledPlayers = shuffleArray(occupiedPlayers);
+      state.seats = Array.from({ length: 6 }, (_, idx) => {
+        const assignedPlayer = shuffledPlayers[idx] || null;
+        return {
+          num: idx + 1,
+          name: assignedPlayer ? assignedPlayer.name : null,
+          uid: assignedPlayer ? assignedPlayer.uid : null,
+          role: 'Investigator',
+          dead: false,
+          isExecutioner: false,
+          delusion: 0,
+          masonTargetMultiplier: 1,
+          tasksCompleted: 0,
+          assignedSlots: []
+        };
+      });
+      const mySeatAfterShuffle = state.seats.find(
+        (s) => (currentUser && s.uid === currentUser.uid) || (s.name && s.name === state.myName)
+      );
+      if (mySeatAfterShuffle) {
+        state.mySeat = mySeatAfterShuffle.num;
+      }
+    }
+
+    function assignTasksForRound(roundNum, seatNum) {
+      const slots = ALL_STATIONS.map((st) => st.slot);
+      const rotated = slots.map((_, idx) => slots[(idx + (roundNum - 1) + (seatNum - 1)) % slots.length]);
+      const personalSlots = new Set(rotated.slice(0, 5));
+      TASKS.forEach((t) => {
+        t.assigned = personalSlots.has(t.slot);
+        t.unlocked = false;
+        t.completed = false;
+      });
+      state.assignedTaskSlots = Array.from(personalSlots);
+      const mySeatObj = state.seats.find((s) => s.num === state.mySeat);
+      if (mySeatObj) mySeatObj.assignedSlots = [...state.assignedTaskSlots];
+    }
+
+    function ensureAssignedTasksLoaded() {
+      const mySeatObj = state.seats.find((s) => s.num === state.mySeat);
+      const slots = Array.isArray(mySeatObj?.assignedSlots) && mySeatObj.assignedSlots.length > 0
+        ? mySeatObj.assignedSlots
+        : (Array.isArray(state.assignedTaskSlots) && state.assignedTaskSlots.length > 0
+            ? state.assignedTaskSlots
+            : null);
+      if (!slots) {
+        assignTasksForRound(state.round || 1, state.mySeat || 1);
+        return;
+      }
+      const slotSet = new Set(slots.map(Number));
+      TASKS.forEach((t) => {
+        t.assigned = slotSet.has(t.slot);
+      });
+    }
+
+    function userHasTask(task) {
+      if (!task) return false;
+      ensureAssignedTasksLoaded();
+      return Boolean(task.assigned);
+    }
+
+    const state = {
+      started: false,
+      inRoom: false,
+      roomCode: '',
+      round: 1,
+      mySeat: 1,
+      myName: 'Player 1',
+      role: 'Investigator',
+      team: 'town',
+      delusion: 0,
+      seconds: 420,
+      masonGuessesLeft: 2,
+      roleAbilityUsed: false,
+      rivalSeatNum: null,
+      wardProtectedSeat: null,
+      tricksterSeatNum: null,
+      tricksterRolledForPeriod: false,
+      tricksterWon: false,
+      assignedTaskSlots: [],
+      whispers: [],
+      seats: Array.from({ length: 6 }, (_, i) => ({
+        num: i + 1,
+        name: null,
+        uid: null,
+        role: 'Investigator',
+        dead: false,
+        isExecutioner: false,
+        delusion: 0,
+        masonTargetMultiplier: 1,
+        tasksCompleted: 0,
+        assignedSlots: []
+      }))
+    };
+
+    let cameraStream = null;
+    let roundTimerId = null;
+    let qrScanRafId = null;
+    let qrBarcodeDetector = null;
+    let lastScannedCode = '';
+    let lastScannedAt = 0;
+
+    function isGraveRobberRestPeriod() {
+      return state.seconds > 300;
+    }
+
+    function formatClock(totalSeconds) {
+      const safe = Math.max(0, Number(totalSeconds) || 0);
+      const m = String(Math.floor(safe / 60)).padStart(2, '0');
+      const s = String(safe % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerAndPhaseUI() {
+      const formatted = formatClock(state.seconds);
+      const timerEl = document.getElementById('timerDisplay');
+      if (timerEl) timerEl.textContent = formatted;
+      const deathTimer = document.getElementById('deathTimerDisplay');
+      if (deathTimer) deathTimer.textContent = formatted;
+
+      const phaseBadge = document.getElementById('phaseBadge');
+      if (phaseBadge) {
+        if (isGraveRobberRestPeriod()) {
+          phaseBadge.textContent = 'Rest Period (First 2:00)';
+          phaseBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
+        } else {
+          phaseBadge.textContent = 'Hunt Period';
+          phaseBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500/20 text-red-300';
+        }
+      }
+
+      if (state.role === 'Grave Robber') {
+        const abilityBtn = document.getElementById('abilityActionBtn');
+        const abilityDesc = document.getElementById('roleAbilityDesc');
+        const abilityBadge = document.getElementById('roleAbilityBadge');
+        const restLocked = isGraveRobberRestPeriod();
+        const livingOthers = state.seats.filter((s) => s.num !== state.mySeat && !s.dead);
+        if (abilityBtn) {
+          abilityBtn.disabled = restLocked || livingOthers.length === 0;
+        }
+        if (abilityBadge) {
+          abilityBadge.textContent = restLocked ? 'Locked (Rest)' : (state.roleAbilityUsed ? 'Used' : 'Ready');
+        }
+        if (abilityDesc) {
+          const untilKill = Math.max(0, state.seconds - 300);
+          abilityDesc.textContent = restLocked
+            ? `Disabled during the first 2:00 rest period. Mark DEAD unlocks at 05:00 (${formatClock(untilKill)} remaining in rest period).`
+            : 'Pick a living player and click "Mark DEAD" once eliminated to update the table and reset the 7:00 timer.';
+        }
+      }
+    }
+
     function normalizeWhisperList(rawWhispers) {
       if (!Array.isArray(rawWhispers)) return [];
       return rawWhispers
@@ -647,7 +851,8 @@
           isExecutioner: Boolean(s.isExecutioner),
           delusion: s.delusion || 0,
           masonTargetMultiplier: s.masonTargetMultiplier || 1,
-          tasksCompleted: s.tasksCompleted || 0
+          tasksCompleted: s.tasksCompleted || 0,
+          assignedSlots: Array.isArray(s.assignedSlots) ? s.assignedSlots : []
         }))
       };
     }
@@ -710,7 +915,8 @@
           isExecutioner: Boolean(s.isExecutioner),
           delusion: s.delusion || 0,
           masonTargetMultiplier: s.masonTargetMultiplier || 1,
-          tasksCompleted: s.tasksCompleted || 0
+          tasksCompleted: s.tasksCompleted || 0,
+          assignedSlots: Array.isArray(s.assignedSlots) ? s.assignedSlots.map(Number) : []
         }));
       }
     }
@@ -749,7 +955,7 @@
 
             if (state.started && state.round !== lastSyncedRound) {
               lastSyncedRound = state.round;
-              TASKS.forEach((t) => { t.unlocked = false; t.completed = false; });
+              assignTasksForRound(state.round, state.mySeat);
               state.masonGuessesLeft = 2;
               state.roleAbilityUsed = false;
               if (state.role === 'Rival') {
@@ -758,6 +964,8 @@
                   state.rivalSeatNum = candidates[Math.floor(Math.random() * candidates.length)].num;
                 }
               }
+            } else if (state.started) {
+              ensureAssignedTasksLoaded();
             }
 
             updateSyncBadge('Live Sync', true);
@@ -778,12 +986,7 @@
               }
             }
 
-            const m = String(Math.floor(state.seconds / 60)).padStart(2, '0');
-            const s = String(state.seconds % 60).padStart(2, '0');
-            const timerEl = document.getElementById('timerDisplay');
-            if (timerEl) timerEl.textContent = `${m}:${s}`;
-            const deathTimer = document.getElementById('deathTimerDisplay');
-            if (deathTimer) deathTimer.textContent = `${m}:${s}`;
+            updateTimerAndPhaseUI();
             renderWhispers();
           } finally {
             isRemoteUpdate = false;
@@ -800,7 +1003,13 @@
       stopRoundTimer();
       roundTimerId = setInterval(() => {
         if (!state.started) return;
+        const prevSeconds = state.seconds;
         if (state.seconds > 0) state.seconds -= 1;
+
+        if (prevSeconds > 300 && state.seconds <= 300 && state.role === 'Grave Robber') {
+          toast('Rest period ended (05:00) — Mark DEAD is now unlocked!');
+        }
+
         if (state.seconds === 120 && !state.tricksterRolledForPeriod) {
           state.tricksterRolledForPeriod = true;
           if (Math.random() < (1 / 3)) {
@@ -818,117 +1027,9 @@
           }
           pushRoomState();
         }
-        const m = String(Math.floor(state.seconds / 60)).padStart(2, '0');
-        const s = String(state.seconds % 60).padStart(2, '0');
-        const timerEl = document.getElementById('timerDisplay');
-        if (timerEl) timerEl.textContent = `${m}:${s}`;
-        const deathTimer = document.getElementById('deathTimerDisplay');
-        if (deathTimer) deathTimer.textContent = `${m}:${s}`;
+        updateTimerAndPhaseUI();
       }, 1000);
     }
-
-    const TASKS = [
-      { slot: 1, code: 'STN-LIB-01-R1', title: 'Unlock Library Cipher' },
-      { slot: 2, code: 'STN-CLK-02-R1', title: 'Calibrate Pendulum Pulse' },
-      { slot: 3, code: 'STN-SHR-03-R1', title: 'Echo Altar Runes' },
-      { slot: 4, code: 'STN-STD-04-R1', title: 'Match Ledger Pairs' },
-      { slot: 5, code: 'STN-CLL-05-R1', title: 'Route Cellar Conduit' },
-      { slot: 6, code: 'STN-RAD-06-R1', title: 'Tune Signal Frequency' },
-      { slot: 7, code: 'STN-KTC-07-R1', title: 'Balance Hearth Weights' }
-    ].map(t => ({ ...t, unlocked: false, completed: false }));
-
-    const DELUSION_LEVELS = {
-      0: { label: 'Level 0 — Clear', fill: '0%', tag: 'Empty', barClass: 'h-full transition-all duration-500 bg-transparent', textClass: 'text-emerald-300', desc: 'Your mind is clear. Readings are unaffected by delusion.' },
-      1: { label: 'Level 1 — Uneasy', fill: '25%', tag: '1/4 Full', barClass: 'h-full transition-all duration-500 bg-yellow-400', textClass: 'text-yellow-300', desc: 'Minor unease detected. Keep finishing tasks to prevent delusion from rising.' },
-      2: { label: 'Level 2 — Delusional', fill: '66.66%', tag: '2/3 Full', barClass: 'h-full transition-all duration-500 bg-orange-500', textClass: 'text-orange-300', desc: 'Heavy interference: Revenant whispers drop 3 out of every 10 words.' },
-      3: { label: 'Level 3 — Critical', fill: '100%', tag: 'Full', barClass: 'h-full transition-all duration-500 bg-red-600', textClass: 'text-red-400', desc: 'Severe delusion: signals and whispers are heavily fragmented until you recover.' },
-      4: { label: 'Level 4 — Overdrive', fill: '100%', tag: 'OVERDRIVE', barClass: 'h-full transition-all duration-500 bg-fuchsia-600 animate-pulse', textClass: 'text-fuchsia-300', desc: 'OVERDRIVE: Role, table death info, and ability are hidden. Finish 7/7 tasks to drop -2 delusion, or Mason target odds are tripled at round end (reverts to Level 3).' }
-    };
-
-    const MURDERER_ROLES = new Set(['Grave Robber', 'Mason']);
-    const DEFAULT_TOWN_ROLES = ['Investigator', 'Rival'];
-    const EXTRA_TOWN_POOL = ['Revenant', 'Ward', 'Amnesiac'];
-
-    function shuffleArray(list) {
-      const copy = [...list];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function dealSixSeatRoles() {
-      const killerRole = 'Grave Robber';
-      const twoExtraRoles = shuffleArray(EXTRA_TOWN_POOL).slice(0, 2);
-      const deck = [killerRole, 'Mason', ...DEFAULT_TOWN_ROLES, ...twoExtraRoles];
-      return shuffleArray(deck);
-    }
-
-    function randomizeSeatsManually() {
-      const occupiedPlayers = state.seats
-        .filter((s) => Boolean(s.name && s.name.trim()))
-        .map((s) => ({
-          name: s.name,
-          uid: s.uid || null
-        }));
-      const shuffledPlayers = shuffleArray(occupiedPlayers);
-      state.seats = Array.from({ length: 6 }, (_, idx) => {
-        const assignedPlayer = shuffledPlayers[idx] || null;
-        return {
-          num: idx + 1,
-          name: assignedPlayer ? assignedPlayer.name : null,
-          uid: assignedPlayer ? assignedPlayer.uid : null,
-          role: 'Investigator',
-          dead: false,
-          isExecutioner: false,
-          delusion: 0,
-          masonTargetMultiplier: 1,
-          tasksCompleted: 0
-        };
-      });
-      const mySeatAfterShuffle = state.seats.find(
-        (s) => (currentUser && s.uid === currentUser.uid) || (s.name && s.name === state.myName)
-      );
-      if (mySeatAfterShuffle) {
-        state.mySeat = mySeatAfterShuffle.num;
-      }
-    }
-
-    const state = {
-      started: false,
-      inRoom: false,
-      roomCode: '',
-      round: 1,
-      mySeat: 1,
-      myName: 'Player 1',
-      role: 'Investigator',
-      team: 'town',
-      delusion: 0,
-      seconds: 420,
-      masonGuessesLeft: 2,
-      roleAbilityUsed: false,
-      rivalSeatNum: null,
-      wardProtectedSeat: null,
-      tricksterSeatNum: null,
-      tricksterRolledForPeriod: false,
-      tricksterWon: false,
-      whispers: [],
-      seats: Array.from({ length: 6 }, (_, i) => ({
-        num: i + 1,
-        name: null,
-        uid: null,
-        role: 'Investigator',
-        dead: false,
-        isExecutioner: false,
-        delusion: 0,
-        masonTargetMultiplier: 1,
-        tasksCompleted: 0
-      }))
-    };
-
-    let cameraStream = null;
-    let roundTimerId = null;
 
     function generateRoomCode(length = 6) {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -945,11 +1046,90 @@
     }
 
     function stopCamera() {
+      if (qrScanRafId) {
+        cancelAnimationFrame(qrScanRafId);
+        qrScanRafId = null;
+      }
       if (cameraStream) {
         cameraStream.getTracks().forEach(tr => tr.stop());
         cameraStream = null;
       }
+      const video = document.getElementById('cameraVideo');
+      if (video) video.srcObject = null;
       document.getElementById('cameraWrap')?.classList.add('hidden');
+    }
+
+    function handleDecodedStationPayload(rawValue) {
+      const normalized = String(rawValue || '').trim().toUpperCase();
+      if (!normalized) return;
+      const now = Date.now();
+      if (normalized === lastScannedCode && now - lastScannedAt < 2500) return;
+      lastScannedCode = normalized;
+      lastScannedAt = now;
+
+      let matchedTask = TASKS.find((t) => normalized.includes(t.code));
+      if (!matchedTask) {
+        const slotMatch = normalized.match(/(?:SLOT|TASK|STN)[-_:#=\s]*([1-7])\b/);
+        if (slotMatch) {
+          const slotNum = Number(slotMatch[1]);
+          matchedTask = TASKS.find((t) => t.slot === slotNum) || null;
+        }
+      }
+
+      const feedback = document.getElementById('qrFeedback');
+      const statusEl = document.getElementById('cameraScanStatus');
+      if (!matchedTask) {
+        if (feedback) feedback.textContent = `Scanned QR ("${normalized.slice(0, 48)}"), but it did not match a station code (e.g. STN-LIB-01-R1).`;
+        if (statusEl) statusEl.textContent = `Unrecognized QR code — try a station QR.`;
+        return;
+      }
+
+      if (!userHasTask(matchedTask)) {
+        const msg = `You don't have this task (${matchedTask.title}).`;
+        if (feedback) feedback.textContent = msg;
+        if (statusEl) statusEl.textContent = msg;
+        toast(msg);
+        return;
+      }
+
+      matchedTask.unlocked = true;
+      if (feedback) feedback.textContent = `Scanned ${matchedTask.code} — unlocked ${matchedTask.title}.`;
+      if (statusEl) statusEl.textContent = `Detected ${matchedTask.code}! Opening task…`;
+      toast(`Station QR detected: ${matchedTask.title}`);
+      renderRole();
+      openMinigame(matchedTask);
+    }
+
+    function scanQrFrameLoop() {
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.getElementById('qrScanCanvas');
+      if (!cameraStream || !video || video.classList.contains('hidden')) return;
+
+      if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0 && video.videoHeight > 0) {
+        if (qrBarcodeDetector) {
+          qrBarcodeDetector.detect(video).then((barcodes) => {
+            if (Array.isArray(barcodes) && barcodes.length > 0 && barcodes[0].rawValue) {
+              handleDecodedStationPayload(barcodes[0].rawValue);
+            }
+          }).catch(() => {});
+        } else if (canvas && typeof window.jsQR === 'function') {
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          if (ctx) {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const qrResult = window.jsQR(imgData.data, imgData.width, imgData.height, {
+              inversionAttempts: 'attemptBoth'
+            });
+            if (qrResult && qrResult.data) {
+              handleDecodedStationPayload(qrResult.data);
+            }
+          }
+        }
+      }
+
+      qrScanRafId = requestAnimationFrame(scanQrFrameLoop);
     }
 
     function syncRoomHeader() {
@@ -996,7 +1176,8 @@
         isExecutioner: false,
         delusion: 0,
         masonTargetMultiplier: 1,
-        tasksCompleted: 0
+        tasksCompleted: 0,
+        assignedSlots: []
       }));
 
       if (db && currentUser) {
@@ -1098,6 +1279,7 @@
     }
 
     function renderRole() {
+      ensureAssignedTasksLoaded();
       const isMurderer = MURDERER_ROLES.has(state.role);
       const isMason = state.role === 'Mason';
       const isRevenant = state.role === 'Revenant';
@@ -1131,7 +1313,7 @@
         ? 'Your mind is in Overdrive (Level 4). Your role and abilities are hidden until you recover.'
         : isMurderer
           ? `Murderer role. ${getImposterPartnerText()} Coordinate with your partner (${partnerNameLabel}), fake tasks if needed, and eliminate Town before time runs out.`
-          : 'Town role. Physically scan each station QR code to unlock and complete your 7 tasks.';
+          : 'Town role. Physically scan each of your assigned station QR codes to unlock and complete your tasks.';
       renderDelusionBar();
       document.getElementById('overdriveLockoutNotice').classList.toggle('hidden', !isOverdrive);
       document.getElementById('tricksterModifierBanner').classList.toggle('hidden', !isTrickster || isDead);
@@ -1164,23 +1346,31 @@
         const targetOptions = livingOthers.map((s) => `<option value="${s.num}">Seat ${s.num} · ${s.name || 'Player ' + s.num}</option>`).join('');
 
         if (state.role === 'Grave Robber') {
-          document.getElementById('roleAbilityTag').textContent = 'Grave Robber Kill Action · Why & How to Use Mark DEAD';
+          const restLocked = isGraveRobberRestPeriod();
+          const untilKill = Math.max(0, state.seconds - 300);
+          document.getElementById('roleAbilityTag').textContent = 'Grave Robber Kill Action · Locked First 2:00 (Rest Period)';
           document.getElementById('roleAbilityTitle').textContent = 'Mark a Living Player DEAD';
-          document.getElementById('roleAbilityBadge').textContent = state.roleAbilityUsed ? 'Used' : 'Ready';
-          document.getElementById('roleAbilityDesc').textContent = 'Pick a living player and click "Mark DEAD" once eliminated to update the table and reset the 7:00 timer.';
+          document.getElementById('roleAbilityBadge').textContent = restLocked ? 'Locked (Rest)' : (state.roleAbilityUsed ? 'Used' : 'Ready');
+          document.getElementById('roleAbilityDesc').textContent = restLocked
+            ? `Disabled during the first 2:00 rest period. Mark DEAD unlocks at 05:00 (${formatClock(untilKill)} remaining in rest period).`
+            : 'Pick a living player and click "Mark DEAD" once eliminated to update the table and reset the 7:00 timer.';
           abilityControls.innerHTML = `
             <select id="abilityTargetSel" aria-label="Select living player to mark DEAD" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-xs text-white">${targetOptions}</select>
-            <button id="abilityActionBtn" type="button" ${livingOthers.length === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-40 text-xs font-bold text-white">Mark DEAD</button>
+            <button id="abilityActionBtn" type="button" ${restLocked || livingOthers.length === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-40 text-xs font-bold text-white">Mark DEAD</button>
           `;
           const btn = abilityControls.querySelector('#abilityActionBtn');
           if (btn) btn.addEventListener('click', () => {
+            if (isGraveRobberRestPeriod()) {
+              toast('Mark DEAD is disabled during the first 2:00 rest period.');
+              return;
+            }
             const targetNum = Number(abilityControls.querySelector('#abilityTargetSel').value);
             const target = state.seats.find((s) => s.num === targetNum);
             if (!target || target.dead) return;
             target.dead = true;
             state.seconds = 420;
             state.roleAbilityUsed = true;
-            document.getElementById('timerDisplay').textContent = '07:00';
+            updateTimerAndPhaseUI();
             abilityFeedback.textContent = `Marked Seat ${target.num} (${target.name || 'Player ' + target.num}) DEAD and reset the timer.`;
             toast(`Marked Seat ${target.num} DEAD.`);
             pushRoomState();
@@ -1297,31 +1487,33 @@
       fakeBox.classList.toggle('hidden', !isMurderer);
       if (isMurderer) {
         const fakeSelect = document.getElementById('fakeTaskSelect');
-        fakeSelect.innerHTML = TASKS.map((t) =>
+        fakeSelect.innerHTML = TASKS.filter((t) => userHasTask(t)).map((t) =>
           `<option value="${t.slot}" ${t.completed ? 'disabled' : ''}>Task #${t.slot}: ${t.title}${t.completed ? ' (Done)' : ''}</option>`
         ).join('');
       }
 
-      const done = TASKS.filter(t => t.completed).length;
-      document.getElementById('taskProgressLabel').textContent = `${done} / 7`;
-      document.getElementById('taskProgressBar').style.width = `${Math.round((done / 7) * 100)}%`;
+      const assignedTasks = TASKS.filter((t) => userHasTask(t));
+      const totalAssigned = assignedTasks.length || 1;
+      const done = assignedTasks.filter((t) => t.completed).length;
+      document.getElementById('taskProgressLabel').textContent = `${done} / ${assignedTasks.length}`;
+      document.getElementById('taskProgressBar').style.width = `${Math.round((done / totalAssigned) * 100)}%`;
 
       const list = document.getElementById('tasksList');
       list.innerHTML = '';
-      TASKS.forEach(t => {
+      assignedTasks.forEach((t) => {
         const row = document.createElement('div');
         row.className = `w-full rounded-xl border p-3 flex items-center justify-between ${
           t.completed ? 'bg-emerald-950/30 border-emerald-500/40' : t.unlocked ? 'bg-amber-500/15 border-amber-400' : 'bg-black/35 border-white/10'
         }`;
         row.innerHTML = `
           <div>
-            <div class="text-[10px] font-mono text-zinc-400">Task #${t.slot}</div>
+            <div class="text-[10px] font-mono text-zinc-400">Task #${t.slot} · ${t.code}</div>
             <div class="text-xs font-bold text-white">${t.title}</div>
           </div>
           ${t.completed
             ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Done</span>'
             : t.unlocked
-              ? '<button class="open-mini px-3 py-1 rounded-lg bg-amber-500 text-zinc-950 text-[11px] font-bold">Play</button>'
+              ? '<button class="open-mini px-3 py-1 rounded-lg bg-amber-500 text-zinc-950 text-[11px] font-bold">Open Task</button>'
               : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">Scan QR</span>'}
         `;
         const b = row.querySelector('.open-mini');
@@ -1338,6 +1530,7 @@
             </div>
           `).join('');
 
+      updateTimerAndPhaseUI();
       syncDeathScreen();
     }
 
@@ -1352,17 +1545,24 @@
       document.getElementById('deathSeatNum').textContent = String(state.mySeat);
       document.getElementById('deathRoleSummary').textContent =
         `${mySeatObj.name || state.myName} (${state.role}) has been eliminated. Watch the round timer and spectral whispers until the next round.`;
-      const m = String(Math.floor(state.seconds / 60)).padStart(2, '0');
-      const s = String(state.seconds % 60).padStart(2, '0');
-      document.getElementById('deathTimerDisplay').textContent = `${m}:${s}`;
+      updateTimerAndPhaseUI();
       renderWhispers();
     }
 
     function openMinigame(task) {
+      const feedback = document.getElementById('qrFeedback');
+      if (!userHasTask(task)) {
+        const msg = "You don't have this task.";
+        document.getElementById('minigameBox').classList.add('hidden');
+        if (feedback) feedback.textContent = msg;
+        toast(msg);
+        return;
+      }
+
       const box = document.getElementById('minigameBox');
       const stage = document.getElementById('miniStage');
       box.classList.remove('hidden');
-      document.getElementById('miniTitle').textContent = task.title;
+      document.getElementById('miniTitle').textContent = `${task.title} (${task.code})`;
       const target = Math.floor(100 + Math.random() * 899);
       stage.innerHTML = `
         <p class="text-xs text-zinc-300">Enter verification code <strong class="text-amber-300 font-mono">${target}</strong> to complete this task:</p>
@@ -1372,20 +1572,26 @@
         </div>
       `;
       stage.querySelector('#miniSubmit').addEventListener('click', () => {
+        if (!userHasTask(task)) {
+          toast("You don't have this task.");
+          box.classList.add('hidden');
+          return;
+        }
         if (stage.querySelector('#miniAns').value.trim() === String(target)) {
           task.completed = true;
-          const allDone = TASKS.every((t) => t.completed);
+          const assignedTasks = TASKS.filter((t) => userHasTask(t));
+          const allDone = assignedTasks.length > 0 && assignedTasks.every((t) => t.completed);
           if (allDone && state.delusion > 0) {
             state.delusion = Math.max(0, state.delusion - 2);
           } else if (state.delusion > 0 && state.delusion < 4) {
             state.delusion -= 1;
           }
           box.classList.add('hidden');
-          toast(allDone ? '100% tasks complete! Delusion dropped by 2.' : `Completed ${task.title}!`);
+          toast(allDone ? 'All assigned tasks complete! Delusion dropped by 2.' : `Completed ${task.title}!`);
           const mySeatObj = state.seats[state.mySeat - 1];
           if (mySeatObj) {
             mySeatObj.delusion = state.delusion;
-            mySeatObj.tasksCompleted = TASKS.filter((t) => t.completed).length;
+            mySeatObj.tasksCompleted = assignedTasks.filter((t) => t.completed).length;
           }
           pushRoomState();
           renderRole();
@@ -1394,6 +1600,10 @@
         }
       });
     }
+
+    document.getElementById('closeMinigameBtn')?.addEventListener('click', () => {
+      document.getElementById('minigameBox').classList.add('hidden');
+    });
 
     document.getElementById('updateNameBtn').addEventListener('click', () => {
       const cleanName = document.getElementById('displayNameInput').value.trim() || `Player ${state.mySeat}`;
@@ -1407,15 +1617,31 @@
 
     document.getElementById('openCameraBtn').addEventListener('click', async () => {
       const feedback = document.getElementById('qrFeedback');
+      const statusEl = document.getElementById('cameraScanStatus');
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           feedback.textContent = 'Camera scanning requires a supported browser over HTTPS.';
           return;
         }
-        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        document.getElementById('cameraVideo').srcObject = cameraStream;
+        if ('BarcodeDetector' in window) {
+          try {
+            qrBarcodeDetector = new window.BarcodeDetector({ formats: ['qr_code'] });
+          } catch (_) {
+            qrBarcodeDetector = null;
+          }
+        }
+        stopCamera();
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        const video = document.getElementById('cameraVideo');
+        video.srcObject = cameraStream;
         document.getElementById('cameraWrap').classList.remove('hidden');
-        feedback.textContent = 'Camera active — aim at a physical station QR code.';
+        await video.play().catch(() => {});
+        feedback.textContent = 'Camera active — hold a station QR code steady in view.';
+        if (statusEl) statusEl.textContent = 'Scanning for station QR code…';
+        qrScanRafId = requestAnimationFrame(scanQrFrameLoop);
       } catch (err) {
         feedback.textContent = 'Camera permission denied or unavailable.';
       }
@@ -1425,14 +1651,24 @@
     const scannedParam = (new URLSearchParams(window.location.search).get('station') || '').toUpperCase();
     if (scannedParam) {
       const match = TASKS.find(x => scannedParam.includes(x.code));
-      if (match) match.unlocked = true;
+      if (match) {
+        if (userHasTask(match)) {
+          match.unlocked = true;
+        } else {
+          document.getElementById('qrFeedback').textContent = "You don't have this task.";
+        }
+      }
     }
 
     document.getElementById('fakeTaskBtn').addEventListener('click', () => {
       if (!MURDERER_ROLES.has(state.role)) return;
       const slot = Number(document.getElementById('fakeTaskSelect').value);
       const task = TASKS.find(t => t.slot === slot);
-      if (task && !task.completed) {
+      if (!task || !userHasTask(task)) {
+        toast("You don't have this task.");
+        return;
+      }
+      if (!task.completed) {
         task.completed = true;
         toast(`Faked task: ${task.title}`);
         renderRole();
@@ -1475,11 +1711,11 @@
         s.delusion = 0;
         s.masonTargetMultiplier = 1;
         s.tasksCompleted = 0;
+        const slots = ALL_STATIONS.map((st) => st.slot);
+        const rotated = slots.map((_, rIdx) => slots[(rIdx + (state.round - 1) + idx) % slots.length]);
+        s.assignedSlots = rotated.slice(0, 5);
       });
-      TASKS.forEach((t) => {
-        t.unlocked = false;
-        t.completed = false;
-      });
+      assignTasksForRound(state.round, state.mySeat);
       state.masonGuessesLeft = 2;
       state.roleAbilityUsed = false;
       state.rivalSeatNum = null;
@@ -1493,6 +1729,8 @@
       document.getElementById('tricksterWinNote').classList.add('hidden');
       document.getElementById('masonGuessFeedback').textContent = '';
       document.getElementById('roleAbilityFeedback').textContent = '';
+      document.getElementById('qrFeedback').textContent = '';
+      document.getElementById('minigameBox').classList.add('hidden');
       const mine = state.seats[state.mySeat - 1] || state.seats[0];
       state.role = mine.role;
       if (state.role === 'Rival') {
@@ -1503,7 +1741,7 @@
       }
       state.started = true;
       state.seconds = 420;
-      document.getElementById('timerDisplay').textContent = '07:00';
+      updateTimerAndPhaseUI();
       document.getElementById('lobbyView').classList.add('hidden');
       document.getElementById('roleView').classList.remove('hidden');
       renderRole();
