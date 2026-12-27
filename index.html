@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Murder Mystery — V1 Classic Manor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #1f1612 0%, #0d0b0a 65%, #070606 100%);
+      color: #f5efe6;
+      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .glass-panel {
+      background: rgba(24, 19, 17, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+<body class="p-4 md:p-8">
+  <div class="max-w-6xl mx-auto space-y-6">
+    <!-- Top Header -->
+    <header class="glass-panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-black tracking-tight text-amber-300">Murder Mystery — V1 Classic Manor</h1>
+        <p class="text-xs md:text-sm text-zinc-400">5- &amp; 6-Player Synced Manor Edition · Automatic 5-Player Loner Mode</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="roomCodeBadge" class="px-3 py-1.5 rounded-xl bg-black/50 border border-white/10 text-xs font-mono text-amber-200">ROOM: ----</span>
+        <span id="modeBadge" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-xs font-bold text-amber-200">6-Player Mode</span>
+        <button id="openRulesBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white transition">Full Rules</button>
+        <button id="leaveRoomBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-red-900/50 hover:bg-red-800/60 border border-red-500/30 text-xs font-bold text-red-200 transition">Leave Room</button>
+      </div>
+    </header>
+
+    <!-- Entry Screen -->
+    <section id="entryView" class="glass-panel rounded-2xl p-6 max-w-xl mx-auto space-y-4">
+      <h2 class="text-xl font-extrabold text-white">Enter the Manor</h2>
+      <p class="text-xs text-zinc-400">Enter your display name and a shared room code (or randomize one) to claim a seat in the 6-seat manor.</p>
+      <div class="space-y-3">
+        <div>
+          <label for="entryNameInput" class="block text-xs font-bold text-zinc-300 mb-1">Display Name</label>
+          <input id="entryNameInput" type="text" placeholder="e.g. Detective Vance" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label for="entryRoomInput" class="block text-xs font-bold text-zinc-300 mb-1">Room Code</label>
+          <div class="flex gap-2">
+            <input id="entryRoomInput" type="text" placeholder="MANOR01" class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-sm uppercase font-mono text-white focus:outline-none focus:border-amber-400" />
+            <button id="randomizeRoomBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-amber-200 transition">Randomize</button>
+          </div>
+        </div>
+        <button id="enterRoomBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-zinc-950 font-extrabold text-sm transition shadow-lg">Enter Room</button>
+      </div>
+    </section>
+
+    <!-- Lobby View -->
+    <section id="lobbyView" class="hidden glass-panel rounded-2xl p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-white">Manor Lobby &amp; Seat Selection</h2>
+          <p id="lobbyStatusText" class="text-xs text-zinc-400">Claim an open seat (Seats 1–6). Starting with 5 players automatically activates 5-player mode with The Loner.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="shuffleSeatsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-zinc-200 transition">Shuffle Seats</button>
+          <button id="startGameBtn" type="button" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-600 text-xs font-bold text-white transition">Start Game</button>
+        </div>
+      </div>
+      <div id="seatsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- Active Round View -->
+    <section id="roundView" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Timer & Round Controls -->
+        <div class="glass-panel rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Round Clock</span>
+            <span id="roundNumberBadge" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-amber-200">Round 1</span>
+          </div>
+          <div id="timerDisplay" class="text-4xl font-black font-mono text-amber-300">07:00</div>
+          <p id="phaseDescText" class="text-xs text-zinc-300">Active Manor Round in progress.</p>
+          <div class="flex gap-2 flex-wrap">
+            <button id="toggleTimerBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-xs font-bold text-amber-200 transition">Pause / Resume</button>
+            <button id="newRoundBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white transition">New Round</button>
+          </div>
+        </div>
+
+        <!-- Role Card & Partner/Loner Banner -->
+        <div class="lg:col-span-2 glass-panel rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Your Assigned Role</span>
+              <h2 id="roleTitleEl" class="text-2xl font-black text-amber-300">---</h2>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="teamPillEl" class="px-3 py-1 rounded-full text-xs font-extrabold bg-white/10 text-white">---</span>
+              <span id="statusPillEl" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300">ALIVE</span>
+              <span id="lonerPillEl" class="hidden px-3 py-1 rounded-full text-xs font-extrabold bg-red-600/30 border border-red-400/40 text-red-200">LONER ACTIVE</span>
+            </div>
+          </div>
+
+          <div id="partnerBannerEl" class="hidden p-3 rounded-xl bg-red-950/50 border border-red-500/30 text-xs text-red-100"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-black/40 border border-white/10">
+              <div class="font-bold text-amber-200 mb-1">What Your Role Does</div>
+              <p id="roleDoesEl" class="text-zinc-300 leading-relaxed"></p>
+            </div>
+            <div class="p-3 rounded-xl bg-black/40 border border-white/10">
+              <div class="font-bold text-amber-200 mb-1">How You Can Win</div>
+              <p id="roleWinEl" class="text-zinc-300 leading-relaxed"></p>
+            </div>
+            <div class="p-3 rounded-xl bg-black/40 border border-white/10">
+              <div class="font-bold text-amber-200 mb-1">Motives &amp; Strategy</div>
+              <p id="roleMotivesEl" class="text-zinc-300 leading-relaxed"></p>
+            </div>
+            <div class="p-3 rounded-xl bg-black/40 border border-white/10">
+              <div class="font-bold text-amber-200 mb-1">Tips &amp; Ability Notes</div>
+              <p id="roleTipsEl" class="text-zinc-300 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Ability Controls -->
+          <div class="pt-2 border-t border-white/10 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Role Actions</span>
+              <button id="toggleDeadBtn" type="button" class="px-3.5 py-2 rounded-xl bg-red-700/80 hover:bg-red-600 text-xs font-bold text-white transition">Mark Dead / Revive</button>
+            </div>
+
+            <!-- Investigator Panel -->
+            <div id="investigatorPanel" class="hidden p-3.5 rounded-xl bg-sky-950/35 border border-sky-400/25 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-sky-200">Investigate Player (Once Per Game)</span>
+                <span id="investigateStatusBadge" class="text-[11px] font-mono text-sky-300">1 / 1 left</span>
+              </div>
+              <div class="flex gap-2 flex-wrap">
+                <select id="investigateTargetSeat" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-xs text-white"></select>
+                <button id="investigateSubmitBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white transition">Investigate</button>
+              </div>
+              <div id="investigateResultEl" class="text-xs text-sky-100 font-semibold"></div>
+            </div>
+
+            <!-- Mason / Loner Role Guess Panel -->
+            <div id="masonGuessPanel" class="hidden p-3.5 rounded-xl bg-red-950/35 border border-red-400/25 space-y-2">
+              <div class="flex items-center justify-between">
+                <span id="masonGuessTitleEl" class="text-xs font-bold text-red-200">Mason Role Guess</span>
+                <span id="masonGuessesLeftBadge" class="text-[11px] font-mono text-red-300">2 / 2 left</span>
+              </div>
+              <p id="masonGuessWindowDesc" class="text-[11px] text-zinc-300">Select a living player to guess their role. Wrong guesses eliminate you.</p>
+              <div class="flex gap-2 flex-wrap">
+                <select id="masonTargetSeat" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-xs text-white"></select>
+                <select id="masonGuessRoleSel" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-xs text-white">
+                  <option value="Investigator">Investigator</option>
+                  <option value="Rival">Rival</option>
+                  <option value="Ward">Ward</option>
+                  <option value="Amnesiac">Amnesiac</option>
+                  <option value="Revenant">Revenant</option>
+                </select>
+                <button id="masonSubmitGuessBtn" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white transition">Submit Guess</button>
+              </div>
+              <div id="masonGuessResultEl" class="text-xs text-red-100 font-semibold"></div>
+            </div>
+
+            <!-- Rival Guess Panel -->
+            <div id="rivalPanel" class="hidden p-3.5 rounded-xl bg-amber-950/35 border border-amber-400/25 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-200">Rival Target &amp; Role Guess</span>
+                <span id="rivalTargetBadge" class="text-[11px] font-mono text-amber-300">Target: ---</span>
+              </div>
+              <div class="flex gap-2 flex-wrap">
+                <select id="rivalGuessRoleSel" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-xs text-white"></select>
+                <button id="rivalSubmitGuessBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-bold text-zinc-950 transition">Lock Rival Guess</button>
+              </div>
+              <div id="rivalResultEl" class="text-xs text-amber-100 font-semibold"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Status Roster -->
+      <div class="glass-panel rounded-2xl p-5 space-y-3">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-zinc-300">Manor Table Status</h3>
+        <div id="tableStatusGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Full Rules Modal -->
+  <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-black text-amber-300">Full Comprehensive Rules</h2>
+        <button id="closeRulesBtn" type="button" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-bold text-white">Close</button>
+      </div>
+      <div class="space-y-3 text-xs text-zinc-300 leading-relaxed">
+        <p><strong class="text-white">6-Player vs. 5-Player Mode:</strong> Standard rounds deal 6 roles across Seats 1–6 (Grave Robber, Mason, Investigator, Rival, and 2 Town roles from Revenant, Ward, and Amnesiac). If the round starts with <strong>5 players</strong>, 5-player mode triggers automatically: <strong>Mason</strong> is removed from the deck, the empty 6th seat is marked Empty/Dead, and the solo Murderer is called <strong>The Loner</strong> with 1 role guess per game.</p>
+        <p><strong class="text-white">The Loner (5-Player Mode):</strong> Operates as the lone Murderer from the start of the round, can mark seats Dead/Revive, and gets 1 role guess per game.</p>
+        <p><strong class="text-white">Investigator:</strong> Privately inspects one living player's role once per game.</p>
+        <p><strong class="text-white">Rival:</strong> Assigned a target seat at round start and guesses the target's role.</p>
+        <p><strong class="text-white">Victory:</strong> Town wins if all Murderers are eliminated; Murderers / The Loner win if Town is eliminated or outnumbered to endgame conditions.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ROUND_TIMER_SECONDS = 420;
+    const MURDERER_ROLES = new Set(['Grave Robber', 'Mason', 'The Loner']);
+    const EXTRA_TOWN_POOL = ['Revenant', 'Ward', 'Amnesiac'];
+
+    const ROLE_GUIDES = {
+      'The Loner': {
+        team: 'Murder',
+        does: 'Acts as the solo Murderer in 5-player mode from the start of the round, can mark players Dead/Revive, and has 1 role guess per game.',
+        win: 'Eliminate Town players and survive until Murderer victory conditions are met.',
+        motives: 'Play deceptive, create confusion around eliminations, and avoid getting caught as the sole killer.',
+        tips: 'Use your single role guess carefully on a high-value Town role like the Investigator.'
+      },
+      'Grave Robber': {
+        team: 'Murder',
+        does: 'Murder-aligned role that manages Dead/Revive seat states and coordinates with Mason (or becomes Loner if your partner falls).',
+        win: 'Eliminate opposing Town players and control the round.',
+        motives: 'Coordinate quietly with Mason and mask your eliminations.',
+        tips: 'Watch who investigates or pressures players so you stay hidden.'
+      },
+      'Mason': {
+        team: 'Murder',
+        does: 'Murder-aligned partner of Grave Robber who can make role guesses during the round.',
+        win: 'Eliminate Town players alongside your Murderer partner.',
+        motives: 'Identify key Town roles like the Investigator without exposing yourself.',
+        tips: 'Coordinate with your partner before spending your guesses.'
+      },
+      'Investigator': {
+        team: 'Town',
+        does: 'Privately inspects one living player once per game to learn their role.',
+        win: 'Help Town identify and eliminate all Murderers.',
+        motives: 'Gather accurate role info while keeping your identity hidden from killers.',
+        tips: 'Share clues subtly rather than immediately announcing you are the Investigator.'
+      },
+      'Rival': {
+        team: 'Town',
+        does: 'Receives a Rival target seat at the start of the round and can guess their role.',
+        win: 'Complete your rivalry read and help Town eliminate the Murderers.',
+        motives: 'Track your assigned target and read table behavior.',
+        tips: 'Remember that Mason is not in the 5-player role pool.'
+      },
+      'Revenant': {
+        team: 'Town',
+        does: 'Town role focused on manor station tasks and supporting Town deductions.',
+        win: 'Help Town eliminate all Murderers.',
+        motives: 'Stay active, complete tasks, and vote/act carefully.',
+        tips: 'Keep track of who dies and when.'
+      },
+      'Ward': {
+        team: 'Town',
+        does: 'Town role focused on defensive reads and protecting Town positioning.',
+        win: 'Help Town eliminate all Murderers.',
+        motives: 'Protect key Town allies and read suspicions.',
+        tips: 'Observe voting and accusation patterns closely.'
+      },
+      'Amnesiac': {
+        team: 'Town',
+        does: 'Adaptive Town role that pieces together clues and supports Town.',
+        win: 'Help Town eliminate all Murderers.',
+        motives: 'Stay observant and adapt to round events.',
+        tips: 'Use elimination timelines to narrow down roles.'
+      },
+      'Empty': {
+        team: 'None',
+        does: 'Unoccupied seat in a 5-player game.',
+        win: 'N/A',
+        motives: 'N/A',
+        tips: 'N/A'
+      }
+    };
+
+    const state = {
+      inRoom: false,
+      roomCode: '',
+      myName: '',
+      mySeat: null,
+      started: false,
+      fivePlayerMode: false,
+      gameId: 1,
+      round: 1,
+      seconds: ROUND_TIMER_SECONDS,
+      timerRunning: false,
+      investigatedUsed: false,
+      investigatedResultText: '',
+      masonGuessesLeft: 2,
+      masonGuessResultText: '',
+      rivalTargetSeat: null,
+      rivalGuessUsed: false,
+      rivalResultText: '',
+      seats: Array.from({ length: 6 }, (_, i) => ({
+        num: i + 1,
+        name: '',
+        role: '',
+        dead: false,
+        loner: false
+      }))
+    };
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getOccupiedSeatCount() {
+      return state.seats.filter((s) => Boolean(s.name && s.name.trim())).length;
+    }
+
+    function getDisplayRoleName(seatOrRole, isFivePlayer = Boolean(state.fivePlayerMode)) {
+      const rawRole = typeof seatOrRole === 'string' ? seatOrRole : seatOrRole?.role;
+      if (!rawRole) return 'Unassigned';
+      if (isFivePlayer && rawRole === 'Grave Robber') {
+        return 'The Loner';
+      }
+      return rawRole;
+    }
+
+    function dealRolesForPlayers(playerCount) {
+      const extras = shuffleArray(EXTRA_TOWN_POOL).slice(0, 2);
+      if (playerCount === 5) {
+        // 5-player mode: drop Mason, deal Grave Robber (displayed & played as The Loner), Investigator, Rival, + 2 Town roles
+        return shuffleArray(['Grave Robber', 'Investigator', 'Rival', ...extras]);
+      }
+      return shuffleArray(['Grave Robber', 'Mason', 'Investigator', 'Rival', ...extras]);
+    }
+
+    function randomizeSeatsManually() {
+      const occupiedNames = shuffleArray(
+        state.seats.map((s) => (s.name || '').trim()).filter(Boolean)
+      );
+      state.seats.forEach((s, idx) => {
+        s.name = occupiedNames[idx] || '';
+      });
+      if (state.myName) {
+        const found = state.seats.find((s) => s.name === state.myName);
+        state.mySeat = found ? found.num : null;
+      }
+    }
+
+    function saveState() {
+      if (!state.roomCode) return;
+      try {
+        localStorage.setItem('mm_v1_room_' + state.roomCode, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState(code) {
+      try {
+        const raw = localStorage.getItem('mm_v1_room_' + code);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        Object.assign(state, parsed);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function updateLonerAndVictoryState() {
+      const activeMurderers = state.seats.filter(
+        (s) => Boolean(s.name && s.name.trim()) && MURDERER_ROLES.has(s.role) && !s.dead
+      );
+      state.seats.forEach((s) => {
+        const isOccupied = Boolean(s.name && s.name.trim());
+        const isMurderer = isOccupied && MURDERER_ROLES.has(s.role) && !s.dead;
+        s.loner = Boolean(isMurderer && activeMurderers.length === 1 && (state.fivePlayerMode || state.seats.some((o) => MURDERER_ROLES.has(o.role) && o.dead)));
+      });
+    }
+
+    function getImposterPartnerText() {
+      if (!MURDERER_ROLES.has(state.role)) return '';
+      const mySeatObj = state.seats.find((s) => s.num === state.mySeat);
+      if (state.fivePlayerMode || (mySeatObj && mySeatObj.loner)) {
+        return 'The Loner active (5-Player Mode): You are the solo Murderer with 1 role guess per game.';
+      }
+      const partnerSeat = state.seats.find(
+        (s) => s.num !== state.mySeat && Boolean(s.name && s.name.trim()) && MURDERER_ROLES.has(s.role)
+      );
+      if (!partnerSeat) {
+        return 'No Murderer partner assigned to another seat.';
+      }
+      return `Murderer Partner: Seat ${partnerSeat.num} (${partnerSeat.name}) — ${getDisplayRoleName(partnerSeat, false)}`;
+    }
+
+    function renderAll() {
+      document.getElementById('roomCodeBadge').textContent = `ROOM: ${state.roomCode || '----'}`;
+      document.getElementById('modeBadge').textContent = state.fivePlayerMode ? '5-Player Mode (The Loner)' : '6-Player Mode';
+      document.getElementById('leaveRoomBtn').classList.toggle('hidden', !state.inRoom);
+
+      document.getElementById('entryView').classList.toggle('hidden', state.inRoom);
+      document.getElementById('lobbyView').classList.toggle('hidden', !state.inRoom || state.started);
+      document.getElementById('roundView').classList.toggle('hidden', !state.inRoom || !state.started);
+
+      if (!state.inRoom) return;
+
+      if (!state.started) {
+        renderLobby();
+      } else {
+        updateLonerAndVictoryState();
+        renderRound();
+      }
+      saveState();
+    }
+
+    function renderLobby() {
+      const occupied = getOccupiedSeatCount();
+      document.getElementById('lobbyStatusText').textContent =
+        `${occupied} / 6 seats claimed. ${occupied === 5 ? '5 players detected — starting will automatically enable 5-Player Mode with The Loner.' : 'Claim a seat or click Start Game when ready.'}`;
+
+      const grid = document.getElementById('seatsGrid');
+      grid.innerHTML = state.seats.map((s) => {
+        const isMine = s.num === state.mySeat;
+        const takenByOther = Boolean(s.name) && !isMine;
+        return `
+          <div class="p-4 rounded-xl bg-black/45 border ${isMine ? 'border-amber-400' : 'border-white/10'} flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-amber-300">Seat ${s.num}</div>
+              <div class="text-sm font-extrabold text-white">${s.name || 'Open Seat'}</div>
+            </div>
+            <button
+              type="button"
+              data-claim-seat="${s.num}"
+              ${takenByOther ? 'disabled' : ''}
+              class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                isMine
+                  ? 'bg-amber-400 text-zinc-950'
+                  : takenByOther
+                  ? 'bg-white/5 text-zinc-500 cursor-not-allowed'
+                  : 'bg-white/10 hover:bg-white/20 text-white'
+              }"
+            >
+              ${isMine ? 'Your Seat' : takenByOther ? 'Taken' : 'Claim'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-claim-seat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const seatNum = Number(btn.getAttribute('data-claim-seat'));
+          const displayName = (state.myName || `Player ${seatNum}`).trim();
+          state.seats.forEach((s) => {
+            if (s.num === seatNum) {
+              s.name = displayName;
+            } else if (s.name === displayName && s.num === state.mySeat) {
+              s.name = '';
+            }
+          });
+          state.mySeat = seatNum;
+          state.myName = displayName;
+          renderAll();
+        });
+      });
+    }
+
+    function renderRound() {
+      const mins = String(Math.floor(state.seconds / 60)).padStart(2, '0');
+      const secs = String(state.seconds % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+      document.getElementById('roundNumberBadge').textContent = `Round ${state.round}`;
+
+      const mySeatObj = state.seats.find((s) => s.num === state.mySeat) || null;
+      const displayedRole = getDisplayRoleName(state.role, state.fivePlayerMode);
+      const guide = ROLE_GUIDES[displayedRole] || ROLE_GUIDES[state.role] || {
+        team: 'Town',
+        does: 'Participate in the round and fulfill your objective.',
+        win: 'Finish on the winning side.',
+        motives: 'Read the room carefully.',
+        tips: 'Stay observant.'
+      };
+
+      document.getElementById('roleTitleEl').textContent = displayedRole;
+      document.getElementById('teamPillEl').textContent = guide.team;
+      const isDead = Boolean(mySeatObj && mySeatObj.dead);
+      const statusPill = document.getElementById('statusPillEl');
+      statusPill.textContent = isDead ? 'DEAD' : 'ALIVE';
+      statusPill.className = `px-3 py-1 rounded-full text-xs font-extrabold ${
+        isDead ? 'bg-red-600/30 text-red-200' : 'bg-emerald-500/20 text-emerald-300'
+      }`;
+
+      const lonerActive = Boolean(mySeatObj && mySeatObj.loner);
+      document.getElementById('lonerPillEl').classList.toggle('hidden', !lonerActive);
+
+      const partnerText = getImposterPartnerText();
+      const partnerBanner = document.getElementById('partnerBannerEl');
+      partnerBanner.textContent = partnerText;
+      partnerBanner.classList.toggle('hidden', !partnerText);
+
+      document.getElementById('roleDoesEl').textContent = guide.does;
+      document.getElementById('roleWinEl').textContent = guide.win;
+      document.getElementById('roleMotivesEl').textContent = guide.motives;
+      document.getElementById('roleTipsEl').textContent = guide.tips;
+
+      const livingOthers = state.seats.filter(
+        (s) => s.num !== state.mySeat && !s.dead && Boolean(s.name && s.name.trim())
+      );
+
+      // Investigator Panel
+      const invPanel = document.getElementById('investigatorPanel');
+      invPanel.classList.toggle('hidden', state.role !== 'Investigator');
+      if (state.role === 'Investigator') {
+        document.getElementById('investigateStatusBadge').textContent = state.investigatedUsed ? '0 / 1 left' : '1 / 1 left';
+        const invSel = document.getElementById('investigateTargetSeat');
+        invSel.innerHTML = livingOthers.length
+          ? livingOthers.map((s) => `<option value="${s.num}">Seat ${s.num} · ${s.name}</option>`).join('')
+          : '<option value="">No living targets</option>';
+        document.getElementById('investigateSubmitBtn').disabled = state.investigatedUsed || livingOthers.length === 0;
+        document.getElementById('investigateResultEl').textContent = state.investigatedResultText;
+      }
+
+      // Mason / The Loner Guess Panel
+      const canUseMasonGuess = state.role === 'Mason' || lonerActive;
+      const masonPanel = document.getElementById('masonGuessPanel');
+      masonPanel.classList.toggle('hidden', !canUseMasonGuess);
+      if (canUseMasonGuess) {
+        const maxGuesses = lonerActive ? 1 : 2;
+        document.getElementById('masonGuessTitleEl').textContent =
+          displayedRole === 'The Loner' ? 'The Loner Role Guess' : 'Mason Role Guess';
+        document.getElementById('masonGuessesLeftBadge').textContent = `${state.masonGuessesLeft} / ${maxGuesses} left`;
+        const mSel = document.getElementById('masonTargetSeat');
+        mSel.innerHTML = livingOthers.length
+          ? livingOthers.map((s) => `<option value="${s.num}">Seat ${s.num} · ${s.name}</option>`).join('')
+          : '<option value="">No living targets</option>';
+        document.getElementById('masonSubmitGuessBtn').disabled = state.masonGuessesLeft <= 0 || livingOthers.length === 0;
+        document.getElementById('masonGuessResultEl').textContent = state.masonGuessResultText;
+      }
+
+      // Rival Panel
+      const rivalPanel = document.getElementById('rivalPanel');
+      rivalPanel.classList.toggle('hidden', state.role !== 'Rival');
+      if (state.role === 'Rival') {
+        const targetSeatObj = state.seats.find((s) => s.num === state.rivalTargetSeat);
+        document.getElementById('rivalTargetBadge').textContent = targetSeatObj
+          ? `Target: Seat ${targetSeatObj.num} (${targetSeatObj.name})`
+          : 'Target: None';
+        const rSel = document.getElementById('rivalGuessRoleSel');
+        const options = ['Grave Robber', 'Investigator', 'Ward', 'Amnesiac', 'Revenant'];
+        if (!state.fivePlayerMode) {
+          options.splice(1, 0, 'Mason');
+        }
+        rSel.innerHTML = options.map((opt) => `<option value="${opt}">${opt}</option>`).join('');
+        rSel.disabled = state.rivalGuessUsed || !targetSeatObj;
+        document.getElementById('rivalSubmitGuessBtn').disabled = state.rivalGuessUsed || !targetSeatObj;
+        document.getElementById('rivalResultEl').textContent = state.rivalResultText;
+      }
+
+      // Table Status Roster
+      const tableGrid = document.getElementById('tableStatusGrid');
+      tableGrid.innerHTML = state.seats.map((s) => {
+        const occupied = Boolean(s.name && s.name.trim());
+        const labelName = occupied ? s.name : 'Empty Seat';
+        const roleLabel = !occupied ? 'Empty' : (s.num === state.mySeat ? getDisplayRoleName(s, state.fivePlayerMode) : 'Hidden');
+        return `
+          <div class="p-3.5 rounded-xl bg-black/45 border border-white/10 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-zinc-400">Seat ${s.num} · ${roleLabel}</div>
+              <div class="text-sm font-extrabold text-white">${labelName}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${
+              s.dead ? 'bg-red-900/50 text-red-200' : 'bg-emerald-900/40 text-emerald-200'
+            }">${s.dead ? 'DEAD' : 'ALIVE'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('randomizeRoomBtn').addEventListener('click', () => {
+      const code = 'MANOR' + Math.floor(100 + Math.random() * 900);
+      document.getElementById('entryRoomInput').value = code;
+    });
+
+    document.getElementById('enterRoomBtn').addEventListener('click', () => {
+      const rawName = document.getElementById('entryNameInput').value.trim();
+      const rawCode = (document.getElementById('entryRoomInput').value.trim() || 'MANOR101').toUpperCase();
+      const cleanName = rawName || 'Player';
+      loadState(rawCode);
+      state.roomCode = rawCode;
+      state.myName = cleanName;
+      state.inRoom = true;
+      if (!state.mySeat) {
+        const openSeat = state.seats.find((s) => !s.name || !s.name.trim());
+        if (openSeat) {
+          openSeat.name = cleanName;
+          state.mySeat = openSeat.num;
+        }
+      }
+      renderAll();
+    });
+
+    document.getElementById('leaveRoomBtn').addEventListener('click', () => {
+      if (state.mySeat) {
+        const seatObj = state.seats.find((s) => s.num === state.mySeat);
+        if (seatObj && seatObj.name === state.myName) {
+          seatObj.name = '';
+        }
+      }
+      state.inRoom = false;
+      state.mySeat = null;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('shuffleSeatsBtn').addEventListener('click', () => {
+      randomizeSeatsManually();
+      renderAll();
+    });
+
+    document.getElementById('startGameBtn').addEventListener('click', () => {
+      randomizeSeatsManually();
+      const occupiedCount = getOccupiedSeatCount();
+      state.fivePlayerMode = occupiedCount === 5;
+      const dealtRoles = dealRolesForPlayers(state.fivePlayerMode ? 5 : 6);
+
+      state.gameId = (Number(state.gameId) || 0) + 1;
+      state.round = 1;
+      state.seconds = ROUND_TIMER_SECONDS;
+      state.started = true;
+      state.timerRunning = true;
+      state.investigatedUsed = false;
+      state.investigatedResultText = '';
+      state.masonGuessResultText = '';
+      state.rivalGuessUsed = false;
+      state.rivalResultText = '';
+
+      let roleIdx = 0;
+      const activeSeats = [];
+      state.seats.forEach((s) => {
+        const isOccupied = Boolean(s.name && s.name.trim());
+        if (state.fivePlayerMode) {
+          s.role = isOccupied ? dealtRoles[roleIdx++] : 'Empty';
+          s.dead = !isOccupied;
+          s.loner = Boolean(isOccupied && s.role === 'Grave Robber');
+        } else {
+          s.role = dealtRoles[idxFallbackOrZero(s)];
+          s.dead = false;
+          s.loner = false;
+        }
+        if (isOccupied && !s.dead) {
+          activeSeats.push(s);
+        }
+      });
+
+      function idxFallbackOrZero(seatObj) {
+        return Math.max(0, seatObj.num - 1);
+      }
+
+      const mySeatObj = state.seats.find((s) => s.num === state.mySeat);
+      state.role = mySeatObj ? mySeatObj.role : 'Revenant';
+      state.masonGuessesLeft = (mySeatObj && mySeatObj.loner) ? 1 : 2;
+
+      if (state.role === 'Rival') {
+        const candidates = activeSeats.filter((s) => s.num !== state.mySeat);
+        state.rivalTargetSeat = candidates.length ? shuffleArray(candidates)[0].num : null;
+      } else {
+        state.rivalTargetSeat = null;
+      }
+
+      renderAll();
+    });
+
+    document.getElementById('toggleDeadBtn').addEventListener('click', () => {
+      const mySeatObj = state.seats.find((s) => s.num === state.mySeat);
+      if (!mySeatObj) return;
+      mySeatObj.dead = !mySeatObj.dead;
+      renderAll();
+    });
+
+    document.getElementById('investigateSubmitBtn').addEventListener('click', () => {
+      if (state.role !== 'Investigator' || state.investigatedUsed) return;
+      const targetNum = Number(document.getElementById('investigateTargetSeat').value);
+      const targetSeat = state.seats.find((s) => s.num === targetNum);
+      if (!targetSeat) return;
+      state.investigatedUsed = true;
+      state.investigatedResultText = `Seat ${targetSeat.num} (${targetSeat.name}) is ${getDisplayRoleName(targetSeat, state.fivePlayerMode)}.`;
+      renderAll();
+    });
+
+    document.getElementById('masonSubmitGuessBtn').addEventListener('click', () => {
+      const mySeatObj = state.seats.find((s) => s.num === state.mySeat);
+      const isLonerActive = Boolean(mySeatObj && mySeatObj.loner);
+      if ((state.role !== 'Mason' && !isLonerActive) || state.masonGuessesLeft <= 0) return;
+
+      const targetNum = Number(document.getElementById('masonTargetSeat').value);
+      const guessedRole = document.getElementById('masonGuessRoleSel').value;
+      const targetSeat = state.seats.find((s) => s.num === targetNum);
+      if (!targetSeat) return;
+
+      state.masonGuessesLeft -= 1;
+      const actualDisplayRole = getDisplayRoleName(targetSeat, state.fivePlayerMode);
+      if (targetSeat.role === guessedRole || actualDisplayRole === guessedRole) {
+        targetSeat.dead = true;
+        state.masonGuessResultText = `Correct! Seat ${targetSeat.num} (${targetSeat.name}) was ${actualDisplayRole} and is now DEAD.`;
+      } else {
+        if (mySeatObj) mySeatObj.dead = true;
+        state.masonGuessResultText = `Incorrect guess (${guessedRole}). You have been eliminated!`;
+      }
+      renderAll();
+    });
+
+    document.getElementById('rivalSubmitGuessBtn').addEventListener('click', () => {
+      if (state.role !== 'Rival' || state.rivalGuessUsed || !state.rivalTargetSeat) return;
+      const guessedRole = document.getElementById('rivalGuessRoleSel').value;
+      const targetSeat = state.seats.find((s) => s.num === state.rivalTargetSeat);
+      if (!targetSeat) return;
+      state.rivalGuessUsed = true;
+      const actualDisplayRole = getDisplayRoleName(targetSeat, state.fivePlayerMode);
+      const matched = targetSeat.role === guessedRole || actualDisplayRole === guessedRole;
+      state.rivalResultText = matched
+        ? `Rival guess matched! Seat ${targetSeat.num} (${targetSeat.name}) is ${actualDisplayRole}.`
+        : `Rival guess did not match Seat ${targetSeat.num} (${targetSeat.name}).`;
+      renderAll();
+    });
+
+    document.getElementById('toggleTimerBtn').addEventListener('click', () => {
+      state.timerRunning = !state.timerRunning;
+      renderAll();
+    });
+
+    document.getElementById('newRoundBtn').addEventListener('click', () => {
+      state.started = false;
+      state.timerRunning = false;
+      state.seconds = ROUND_TIMER_SECONDS;
+      state.round += 1;
+      state.seats.forEach((s) => {
+        s.role = '';
+        s.dead = false;
+        s.loner = false;
+      });
+      renderAll();
+    });
+
+    document.getElementById('openRulesBtn').addEventListener('click', () => {
+      document.getElementById('rulesModal').classList.remove('hidden');
+    });
+
+    document.getElementById('closeRulesBtn').addEventListener('click', () => {
+      document.getElementById('rulesModal').classList.add('hidden');
+    });
+
+    setInterval(() => {
+      if (state.inRoom && state.started && state.timerRunning && state.seconds > 0) {
+        state.seconds -= 1;
+        const mins = String(Math.floor(state.seconds / 60)).padStart(2, '0');
+        const secs = String(state.seconds % 60).padStart(2, '0');
+        document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+        saveState();
+      }
+    }, 1000);
+
+    renderAll();
+  </script>
+</body>
+</html>
